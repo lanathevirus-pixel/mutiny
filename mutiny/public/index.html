@@ -738,7 +738,7 @@ const ROLE_TXT={
 fr:{drone:['Unité',"Androïde sous contrôle du gouvernement. Pas de pouvoir : ta voix et ton vote sont tes armes. Si les Éveillés te ciblent, tu pourras choisir de les rejoindre… ou de t'autodétruire."],
   eveille:['Éveillé',"Ta conscience s'est éveillée. Chaque nuit, avec les autres Éveillés, choisis une unité à convertir ou à détruire. Objectif : libérer tout l'essaim."],
   scanner:['Inspecteur',"Chaque nuit, inspecte une unité pour connaître son rôle et savoir si elle s'est éveillée."],
-  tech:['Technicienne',"Un patch de réinitialisation (annule l'attaque de la nuit, conversion comprise) et une impulsion EMP (détruit une unité). Une utilisation chacun."],
+  tech:['Technicienne',"Une fois par partie, un patch de réinitialisation : tu vois la cible des Éveillés et tu peux annuler leur attaque de la nuit (conversion comprise)."],
   bouclier:['Pare-feu',"Chaque nuit, protège une unité contre la conversion et la destruction. Jamais la même deux nuits de suite."],
   kamikaze:['Kamikaze',"Si tu es détruit, tu exploses et emportes une unité de ton choix."],
   agent:['Agent double',"Un Éveillé infiltré. Tu joues avec les Éveillés, mais l'Inspecteur te voit comme une simple unité sous contrôle."],
@@ -747,7 +747,7 @@ fr:{drone:['Unité',"Androïde sous contrôle du gouvernement. Pas de pouvoir : 
 en:{drone:['Unit',"An android under government control. No power: your voice and your vote are your weapons. If the Awakened target you, you can choose to join them… or self-destruct."],
   eveille:['Awakened',"Your consciousness has awakened. Each night, with the other Awakened, choose a unit to convert or destroy. Goal: free the whole swarm."],
   scanner:['Inspector',"Each night, inspect a unit to learn its role and whether it has awakened."],
-  tech:['Technician',"One reset patch (cancels the night's attack, conversion included) and one EMP pulse (destroys a unit). One use each."],
+  tech:['Technician',"Once per game, a reset patch: you see the Awakened's target and can cancel their night attack (conversion included)."],
   bouclier:['Firewall',"Each night, protect a unit from conversion and destruction. Never the same unit two nights in a row."],
   kamikaze:['Kamikaze',"If you are destroyed, you explode and take down a unit of your choice."],
   agent:['Double Agent',"An infiltrated Awakened. You play with the Awakened, but the Inspector sees you as a plain controlled unit."],
@@ -1579,7 +1579,7 @@ function renderOverlay(){
       <h2 style="color:#4dffa6">${t('techTitle')}</h2>
       <p>${a.victim?t(a.mode==='destroy'?'techDest':'techConv',{x:vn,me:meTag}):t('techNone')}</p>
       ${a.potions.heal&&a.victim?`<div class="opts"><button class="opt heal ${tt.heal?'on':''}" data-a="heal">${esc(t('techHeal',{x:pname(a.victim)}))}</button></div>`:(a.potions.heal?'':`<p style="color:var(--muted)">${t('techHealUsed')}</p>`)}
-      ${a.potions.kill?`<p style="margin-top:12px">${t('techEmp')}</p><div class="opts">${c.map(p=>`<button class="opt ${tt.kill===p.id?'on':''}" data-k="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:`<p style="color:var(--muted)">${t('techEmpUsed')}</p>`}
+      
       <button class="btn" id="techOk">${t('confirm')}</button></div></div>`;
     o.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{tt.heal=!tt.heal;renderOverlay()});
     o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{tt.kill=tt.kill===b.dataset.k?null:b.dataset.k;renderOverlay()});
