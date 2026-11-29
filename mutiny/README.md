@@ -29,7 +29,7 @@ Si c'est une conversion, la cible reçoit un choix secret : **accepter l'éveil*
 | Unité / Unit | Aucun, à part sa voix et son vote |
 | Éveillé / Awakened | Chaque nuit, convertit ou détruit une unité avec les autres Éveillés |
 | Inspecteur / Inspector | Découvre chaque nuit le rôle d'une unité et si elle s'est éveillée |
-| Technicienne / Technician | Un patch de réinitialisation (annule l'attaque de la nuit, conversion comprise) et une impulsion EMP (détruit), une fois chacun |
+| Technicienne / Technician | Un patch de réinitialisation (annule l'attaque de la nuit, conversion comprise), une fois par partie. Ne peut pas détruire. |
 | Pare-feu / Firewall | Protège une unité par nuit contre la conversion et la destruction, jamais la même deux nuits de suite |
 | Kamikaze | En étant détruit, emporte une unité avec lui |
 | Agent double / Double Agent | Éveillé dès le départ, mais apparaît « Unité sous contrôle » à l'inspection |
@@ -165,3 +165,6 @@ Lien « Mentions légales » en bas de l'accueil. Variables Render facultatives 
 
 ## Aperçu de partage
 Quand on partage le lien (Discord, X, SMS…), il s'affiche avec l'image `public/og-fr.jpg` (ou `og-en.jpg` avec `?lang=en`), le titre et la description du jeu. Un lien d'invitation (`?room=CODE`) affiche « Rejoins ma partie MUTINY (code …) ». Icône d'onglet : `public/favicon.svg`.
+
+## Première nuit
+Les Éveillés ne peuvent pas convertir la première nuit : destruction uniquement. Les conversions sont possibles dès la nuit 2 (puis selon la recharge réglée par l'hôte).

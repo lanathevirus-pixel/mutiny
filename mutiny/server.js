@@ -44,7 +44,7 @@ app.get(['/', '/index.html'], sendIndex);
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.9';
+const VERSION = '1.10';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -402,7 +402,7 @@ function startGame(r) {
   const roles = shuffle(composition(n, r.settings));
   r.players.forEach((p, i) => { p.role = roles[i]; p.alive = true; p.awake = roles[i] === 'eveille' || roles[i] === 'agent'; });
   r.day = 1;
-  r.g = { potions: { heal: true, kill: true }, lastProtect: null, scan: {}, votes: {}, wolfVotes: {}, kamiQueue: [], kamiPending: null, winner: null, claims: [], accus: [], captain: null, capVotes: {}, capDone: false, succQueue: [], succPending: null, lastQueue: [], lastPending: null };
+  r.g = { potions: { heal: true, kill: false }, convBlockedUntil: 1, lastProtect: null, scan: {}, votes: {}, wolfVotes: {}, kamiQueue: [], kamiPending: null, winner: null, claims: [], accus: [], captain: null, capVotes: {}, capDone: false, succQueue: [], succPending: null, lastQueue: [], lastPending: null };
   r.log = [];
   r.aiUsed = 0; r.aiPhase = 0; r.chatLog = [];
   botsInit(r);
@@ -426,7 +426,8 @@ function beginNight(r) {
   const g = r.g;
   Object.assign(g, { protect: null, wolfVotes: {}, scanTarget: null, scanDone: false, victim: null, mode: null, choice: null, heal: false, kill: null, techDone: false, votes: {}, jammed: false, maskAlert: false });
   msg(r, { k: 'big', text: L(`🌙 Nuit ${r.day} — Le réseau gouvernemental passe en veille`, `🌙 Night ${r.day} — The government network goes dark`), say: true });
-  if (!canConvert(r)) msg(r, { k: 'team', text: L(`🔋 Conversion en recharge : cette nuit, vous pouvez seulement détruire (prochaine conversion : nuit ${(g.convBlockedUntil || 0) + 1}).`, `🔋 Conversion recharging: tonight you can only destroy (next conversion: night ${(g.convBlockedUntil || 0) + 1}).`), to: toWolves(r) });
+  if (r.day === 1) msg(r, { k: 'team', text: L('🔒 Première nuit : le protocole de conversion n’est pas encore prêt. Cette nuit, vous pouvez seulement détruire (conversions possibles dès la nuit 2).', '🔒 First night: the conversion protocol is not ready yet. Tonight you can only destroy (conversions possible from night 2).'), to: toWolves(r) });
+  else if (!canConvert(r)) msg(r, { k: 'team', text: L(`🔋 Conversion en recharge : cette nuit, vous pouvez seulement détruire (prochaine conversion : nuit ${(g.convBlockedUntil || 0) + 1}).`, `🔋 Conversion recharging: tonight you can only destroy (next conversion: night ${(g.convBlockedUntil || 0) + 1}).`), to: toWolves(r) });
   setPhase(r, 'night', r.settings.night, () => endNight(r));
   checkNightDone(r);
 }
@@ -737,7 +738,7 @@ function doTech(r, p, heal, killId) {
   const g = r.g;
   if (!g || r.phase !== 'tech' || !p.alive || p.role !== 'tech' || g.techDone) return;
   if (heal && g.potions.heal && g.victim) { g.heal = true; priv(r, p, L(`🩹 Tu réinitialises ${P(r, g.victim).name} : l'attaque échoue.`, `🩹 You reset ${P(r, g.victim).name}: the attack fails.`)); }
-  if (killId && g.potions.kill) {
+  if (false && killId && g.potions.kill) {   // la Technicienne ne peut plus détruire
     const t = P(r, killId);
     if (t && t.alive && t.id !== p.id) { g.kill = t.id; priv(r, p, L(`⚡ Impulsion EMP envoyée sur ${t.name}.`, `⚡ EMP pulse sent at ${t.name}.`)); }
   }
