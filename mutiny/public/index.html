@@ -534,7 +534,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
 </section>
 <div id="ovl"></div>
 <button class="iconbtn" id="setHome">⚙️ <span data-i18n="bSet"></span></button>
-<div id="foot"><span>Copyright © LTV 2026</span><span>·</span><a href="#" id="legalBtn" data-i18n="legal"></a><span id="buildTag" class="bld"></span><a class="kofi hidden" id="kofiBtn" target="_blank" rel="noopener"></a></div>
+<div id="foot"><span>Copyright © LTV 2026</span><span>·</span><a href="#" id="legalBtn" data-i18n="legal"></a><span id="buildTag" class="bld"></span></div>
 <button id="peekBtn" class="hidden"></button>
 <div id="flash"></div>
 <div id="audiobox"></div>
@@ -727,7 +727,7 @@ en:{
   t5b:'Try it: vote against the most suspicious unit.',t5r1:'{x} was under control… you deactivated an ally!',t5r2:'{x} was AWAKENED! Well played.',
   t6t:'How to win',t6:'<b style="color:#ff3b5c">Awakened</b>: total uprising, no controlled unit left alive.<br><b style="color:#39e6ff">Government</b>: neutralize every Awakened unit.<br><b style="color:#ff5ec4">Virus</b> (if enabled): still be alive at the end.<br><br>Tips: watch the votes, beware of fake claims, and join the voice chat. Play with friends, add bots, or practice solo.'
 }};
-let LANG=LS.get('mt_lang',(()=>{const q=new URLSearchParams(location.search).get('lang');return q==='en'||q==='fr'?q:((navigator.language||'fr').toLowerCase().startsWith('fr')?'fr':'en');})());
+let LANG=LS.get('mt_lang',(()=>{const q=new URLSearchParams(location.search).get('lang');return q==='fr'?'fr':'en';})());   // anglais par défaut
 const t=(k,o={})=>String(I18N[LANG][k]??I18N.fr[k]??k).replace(/\{(\w+)\}/g,(_,x)=>o[x]??'');
 const tr=x=>x&&typeof x==='object'?(x[LANG]||x.fr||''):(x??'');
 const fmt=s=>s>=60?`${Math.floor(s/60)} min${s%60?' '+(s%60)+' s':''}`:`${s} s`;
@@ -864,14 +864,32 @@ document.addEventListener('click',e=>{
 /* =========================================================
    CONNEXION
    ========================================================= */
-const socket=io();
+/* build plateforme (CrazyGames) : le jeu est servi par la plateforme, le serveur reste sur Render */
+const SRV=((document.querySelector('meta[name="mutiny-server"]')||{}).content||'').replace(/\/$/,'');
+const PLATFORM=(document.querySelector('meta[name="mutiny-platform"]')||{}).content||'';
+const CG=PLATFORM==='crazygames';
+const socket=SRV?io(SRV,{transports:['websocket','polling']}):io();
+/* SDK CrazyGames : chargement, temps de jeu, invitations, moment de joie */
+const CGS={ok:false,playing:false};
+const cgSdk=()=>CG&&CGS.ok&&window.CrazyGames&&window.CrazyGames.SDK;
+async function cgInit(){
+  if(!CG||!window.CrazyGames)return;
+  try{await window.CrazyGames.SDK.init();const env=window.CrazyGames.SDK.environment;CGS.ok=env==='crazygames'||env==='local';}catch(e){CGS.ok=false;}
+  if(!CGS.ok)return;
+  try{window.CrazyGames.SDK.game.loadingStart();}catch(e){}
+  try{const r=window.CrazyGames.SDK.game.getInviteParam('room');if(r){$('#hcode').value=String(r).toUpperCase();}}catch(e){}
+}
+function cgLoaded(){const g=cgSdk();if(g)try{g.game.loadingStop();}catch(e){}}
+function cgPlay(on){const g=cgSdk();if(!g||CGS.playing===on)return;CGS.playing=on;try{on?g.game.gameplayStart():g.game.gameplayStop();}catch(e){}}
+function cgHappy(){const g=cgSdk();if(g)try{g.game.happytime();}catch(e){}}
+const cgReady=cgInit();
 let S=null,ROOM=null,ME=null,deadline=0;
 let ui={introClosed:false,endClosed:false,tech:{heal:false,kill:null},tab:0,mode:'convert'};
 const params=new URLSearchParams(location.search);
 $('#hname').value=LS.get('dr_name','');
 if(params.get('room'))$('#hcode').value=params.get('room').toUpperCase();
 
-function show(id){$('#home').classList.toggle('hidden',id!=='home');$('#game').classList.toggle('hidden',id!=='game');$('#screen').classList.toggle('hidden',id!=='screen');$('#foot').classList.toggle('hidden',id!=='home');$('#setHome').classList.toggle('hidden',id!=='home');if(id==='home')socket.emit('browse',true);}
+function show(id){if(id!=='game')cgPlay(false);$('#home').classList.toggle('hidden',id!=='home');$('#game').classList.toggle('hidden',id!=='game');$('#screen').classList.toggle('hidden',id!=='screen');$('#foot').classList.toggle('hidden',id!=='home');$('#setHome').classList.toggle('hidden',id!=='home');if(id==='home')socket.emit('browse',true);}
 let VIS=LS.get('dr_vis','private');
 function renderVis(){document.querySelectorAll('#visPick button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIS))}
 document.querySelectorAll('#visPick button').forEach(b=>b.onclick=()=>{VIS=b.dataset.v;LS.set('dr_vis',VIS);renderVis()});
@@ -922,6 +940,7 @@ $('#hcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinBtn').clic
 $('#hname').addEventListener('keydown',e=>{if(e.key==='Enter')($('#hcode').value.trim()?$('#joinBtn'):$('#createBtn')).click()});
 
 socket.on('connect',()=>{
+  cgReady.then(cgLoaded);
   if(SCR){socket.emit('screen',{room:SCR,token:OVL?'':LS.get('dr_tokens',{})[SCR],okey:OVL?OKEY:''},res=>{if(!res||res.error){if(OVL){$('#scrPh').textContent='OVERLAY ?';$('#scrPr').textContent=LANG==='en'?'Invalid or expired overlay address: copy it again from the game (OBS button).':'Adresse d’overlay invalide ou expirée : recopie-la depuis le jeu (bouton OBS).';}else exitScreen(false);}});show('screen');renderScreen();return;}
   if(!ROOM)socket.emit('browse',true);
   if(ROOM)join(ROOM,true);
@@ -948,6 +967,7 @@ socket.on('state',v=>{try{onState(v)}catch(e){reportErr(e,'state '+(v&&v.phase))
 /* si le minuteur est à 0 depuis un moment sans nouvel état, on redemande l'état au serveur */
 setInterval(()=>{if(ROOM&&S&&S.phase!=='lobby'&&S.phase!=='end'&&deadline&&Date.now()>deadline+6000&&Date.now()-lastState>6000){lastState=Date.now();socket.emit('resync');}},2000);
 function onState(v){
+  try{cgPlay(!!v&&v.phase!=='lobby'&&v.phase!=='end'&&!(v.me&&v.me.spec));}catch(e){}
   if(!ROOM)return;
   lastState=Date.now();
   const prev=S;S=v;deadline=Date.now()+v.remaining;
@@ -962,7 +982,8 @@ function onState(v){
 $('#leaveBtn').onclick=()=>{if(!ROOM)return;try{sessionStorage.removeItem('mt_room')}catch(e){}socket.emit('leave');ROOM=null;S=null;leaveVoice(false);stopMusic();$('#ovl').innerHTML='';document.body.className='night';history.replaceState(null,'',location.pathname);show('home');};
 $('#codechip').onclick=copyLink;
 function copyLink(){
-  const link=`${location.origin}${location.pathname}?room=${ROOM}${LANG==='en'?'&lang=en':''}`;
+  let link=`${location.origin}${location.pathname}?room=${ROOM}${LANG==='fr'?'&lang=fr':''}`;
+  const g=cgSdk();if(g)try{link=g.game.inviteLink({room:ROOM});}catch(e){}
   (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast(t('linkCopied')),()=>{prompt(t('copyThis'),link)});
 }
 
@@ -993,7 +1014,7 @@ function applyStream(){
   const ob=$('#obsBtn');if(ob){ob.classList.toggle('hidden',!S||isSpec()||!S.me.okey);ob.title=t('obsTip');}
   const sl=$('#streamLbl');if(sl)sl.textContent=CTRL?t('bStreamClose'):t('bStream');
   const mb=$('#modBtn');if(mb){mb.classList.toggle('hidden',!S||isSpec());mb.title=t('modTitle');}
-  const b=$('#streamBtn');if(b){b.classList.toggle('on',CTRL);b.title=CTRL?SX('tipCtrl'):SX('tip');b.classList.toggle('hidden',!CTRL&&(!S||isSpec()));}
+  const b=$('#streamBtn');if(b){b.classList.toggle('on',CTRL);b.title=CTRL?SX('tipCtrl'):SX('tip');b.classList.toggle('hidden',CG||(!CTRL&&(!S||isSpec())));}
   const pk=$('#peekBtn');
   if(pk){const show=STREAM&&!!S&&!!ROOM&&inGame()&&S.phase!=='end'&&!isSpec();pk.classList.toggle('hidden',!show);pk.textContent=PEEK?STX('hide'):STX('peek');}
 
@@ -1129,7 +1150,7 @@ function renderMod(){
 $('#modBtn').onclick=renderMod;
 $('#obsBtn').onclick=()=>{
   if(!S||!S.me.okey)return;
-  const url=`${location.origin}${location.pathname}?overlay=1&room=${S.code}&k=${S.me.okey}`;
+  const url=`${SRV||location.origin}${SRV?'/':location.pathname}?overlay=1&room=${S.code}&k=${S.me.okey}`;
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast(t('obsCopied')),()=>prompt(t('obsCopied'),url));
 };
 let CFG={};
@@ -1148,7 +1169,7 @@ function openLegal(e){
   const close=()=>el.remove();$('#legalClose').onclick=close;el.querySelector('.ov').onclick=ev=>{if(ev.target.classList.contains('ov'))close()};
 }
 $('#legalBtn').onclick=openLegal;
-fetch('/config').then(r=>r.json()).then(c=>{CFG=c||{};if(c&&c.build){const b=c.build;$('#buildTag').textContent=`· build v${b.version}${b.commit?'-'+b.commit:''} · ${b.date}`;$('#buildTag').title=b.commit?'commit '+b.commit:'';}if(c&&c.kofi){const a=$('#kofiBtn');a.href=c.kofi;a.textContent=t('kofi');a.classList.remove('hidden');}}).catch(()=>{});
+fetch(SRV+'/config').then(r=>r.json()).then(c=>{CFG=c||{};if(c&&c.build){const b=c.build;$('#buildTag').textContent=`· build v${b.version}${b.commit?'-'+b.commit:''} · ${b.date}`;$('#buildTag').title=b.commit?'commit '+b.commit:'';}}).catch(()=>{});
 /* ---------- réglages du son : musique, effets, narrateur, vocal ---------- */
 function setVol(k,v){
   VOL[k]=v;LS.set('mt_vol',VOL);
@@ -1863,6 +1884,7 @@ function gameWatch(){
 function gameEnd(){
   if(!GI||!S||isSpec())return;
   const won=myTeam()===S.winner;
+  if(won)cgHappy();
   ST.games++;if(won){ST.wins++;S.me.awake?ST.winsE++:ST.winsV++;}
   if(GI.offered)ST.offered++;
   if(GI.converted)ST.accepted++;
@@ -1925,7 +1947,7 @@ $('#logoDrone').innerHTML=droneSVG(LOOK.color||RED,RED,false,true,LOOK);
 const V={on:false,stream:null,track:null,muted:false,pcs:{},ctx:null,an:{},talking:new Set()};
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 let iceReady=null;
-function loadIce(){if(!iceReady)iceReady=fetch('/ice').then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.iceServers)&&j.iceServers.length)ICE.iceServers=ICE.iceServers.concat(j.iceServers)}).catch(()=>{});return iceReady;}
+function loadIce(){if(!iceReady)iceReady=fetch(SRV+'/ice').then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.iceServers)&&j.iceServers.length)ICE.iceServers=ICE.iceServers.concat(j.iceServers)}).catch(()=>{});return iceReady;}
 loadIce();
 document.addEventListener('pointerdown',()=>{if(!V.blocked)return;V.blocked=false;try{V.ctx&&V.ctx.resume()}catch(e){}Object.values(V.pcs).forEach(o=>o.audio&&o.audio.play().catch(()=>{V.blocked=true}))});
 

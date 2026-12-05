@@ -29,7 +29,7 @@ function sendIndex(req, res) {
   const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
   const host = String(req.get('host') || '').replace(/[^\w.:-]/g, '');
   const origin = `${proto}://${host}`;
-  const lang = req.query.lang === 'en' ? 'en' : 'fr';
+  const lang = req.query.lang === 'fr' ? 'fr' : 'en';   // anglais par défaut
   const o = OG[lang];
   const room = String(req.query.room || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   const title = room ? o.join(room) : o.title;
@@ -42,9 +42,10 @@ function sendIndex(req, res) {
 }
 app.get(['/', '/index.html'], sendIndex);
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.10';
+const VERSION = '1.11';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -52,7 +53,6 @@ const BUILD = {
 };
 app.get('/config', (_q, r) => r.json({
   build: BUILD,
-  kofi: /^https:\/\/(www\.)?ko-fi\.com\/[\w-]+\/?$/.test(process.env.KOFI_URL || '') ? process.env.KOFI_URL : null,
   /* mentions légales (facultatif) : LEGAL_NAME, LEGAL_SIRET, LEGAL_ADDRESS, LEGAL_CONTACT */
   legalName: (process.env.LEGAL_NAME || '').slice(0, 120) || null,
   siret: (process.env.LEGAL_SIRET || '').slice(0, 30) || null,
@@ -96,7 +96,10 @@ async function turnServers() {
 }
 app.get('/ice', async (_q, r) => { r.set('cache-control', 'no-store'); r.json({ iceServers: await turnServers() }); });
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 1e5 });
+/* origines autorisées pour la version hébergée par CrazyGames (le jeu y tourne dans une iframe) */
+const PLATFORM_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(crazygames\.(com|io|co\.uk|fr|de|es|nl|it|ru|com\.br|pl|ro|no|se|fi|dk|jp|kr|in)|1001juegos\.com|crazygames-sdk\.com)$/i;
+const okOrigin = o => !o || PLATFORM_ORIGIN.test(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const io = new Server(server, { maxHttpBufferSize: 1e5, cors: { origin: (o, cb) => cb(null, okOrigin(o)), methods: ['GET', 'POST'] } });
 
 /* textes bilingues : chaque annonce est envoyée en français ET en anglais, chaque joueur choisit sa langue */
 const L = (fr, en) => ({ fr, en });

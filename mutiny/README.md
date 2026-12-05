@@ -157,9 +157,6 @@ Bouton « OBS » dans le jeu : copie une adresse à coller dans une **Source nav
 - Bouton 🛡️ : couper la voix et/ou le chat d'un joueur juste pour soi ; l'hôte peut aussi réduire un joueur au silence pour tout le monde.
 - Anti-spam automatique (8 messages / 10 s, messages répétés ignorés) et filtre d'insultes FR/EN (option de l'hôte « 🧼 Filtre anti-insultes »).
 
-## Bouton de soutien Ko-fi
-Ajouter la variable `KOFI_URL` sur Render (ex. `https://ko-fi.com/tonpseudo`) : un bouton « ☕ Soutenir MUTINY » apparaît sur l'accueil.
-
 ## Mentions légales
 Lien « Mentions légales » en bas de l'accueil. Variables Render facultatives pour les compléter : `LEGAL_NAME` (nom ou raison sociale), `LEGAL_SIRET`, `LEGAL_ADDRESS`, `LEGAL_CONTACT` (e-mail).
 
@@ -168,3 +165,7 @@ Quand on partage le lien (Discord, X, SMS…), il s'affiche avec l'image `public
 
 ## Première nuit
 Les Éveillés ne peuvent pas convertir la première nuit : destruction uniquement. Les conversions sont possibles dès la nuit 2 (puis selon la recharge réglée par l'hôte).
+
+
+## Version CrazyGames
+Le dossier `crazygames/` (généré à part) contient `index.html` prêt à envoyer sur CrazyGames : SDK CrazyGames intégré (chargement, temps de jeu, invitations, moment de joie en cas de victoire), client socket.io local, et connexion au serveur Render indiqué dans `<meta name="mutiny-server">`. Le serveur accepte les connexions venant des domaines CrazyGames. Langue par défaut : anglais (bouton FR/EN conservé). Le mode streamer (fenêtre séparée) est masqué dans cette version.
