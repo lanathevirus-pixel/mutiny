@@ -45,7 +45,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.11';
+const VERSION = '1.12';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,

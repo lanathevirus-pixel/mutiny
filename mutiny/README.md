@@ -169,3 +169,11 @@ Les Éveillés ne peuvent pas convertir la première nuit : destruction uniqueme
 
 ## Version CrazyGames
 Le dossier `crazygames/` (généré à part) contient `index.html` prêt à envoyer sur CrazyGames : SDK CrazyGames intégré (chargement, temps de jeu, invitations, moment de joie en cas de victoire), client socket.io local, et connexion au serveur Render indiqué dans `<meta name="mutiny-server">`. Le serveur accepte les connexions venant des domaines CrazyGames. Langue par défaut : anglais (bouton FR/EN conservé). Le mode streamer (fenêtre séparée) est masqué dans cette version.
+
+Exigences multijoueur CrazyGames prises en charge :
+- **Partie instantanée** (`isInstantMultiplayer`) : le joueur arrive directement dans un nouveau salon privé, réglages par défaut.
+- **Salon partagé** (`updateRoom` / `leftRoom`) : le salon est signalé à CrazyGames et ouvert (`isJoinable`) dans le salon d'attente et en fin de partie, fermé pendant une manche ; les amis peuvent le rejoindre depuis l'interface CrazyGames (`inviteParams`, `addJoinRoomListener`), en spectateur si une manche est en cours.
+- **Pseudo CrazyGames** utilisé comme indicatif (numéro ajouté s'il est déjà pris dans le salon).
+- **Réglages de la plateforme** : `muteAudio` coupe tout le son (musique, effets, narrateur, vocal), `disableChat` masque la saisie et les messages des joueurs.
+- Modération du chat : filtre d'insultes déjà en place. Après une manche, tout le monde revient dans le même salon.
+- Tailles de salon à déclarer à l'envoi : 4 à 16 joueurs.

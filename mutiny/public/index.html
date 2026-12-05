@@ -228,6 +228,7 @@ html.overlay .scrchat .m.last{border-left:4px solid var(--gold)}
 html.overlay .scrchat .m .w{font-weight:800}
 .vmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.vmrow:empty{display:none}.vmrow .btn{width:auto;padding:6px 12px;margin:0}
 .vmb{background:#b388ff22;border:1px solid #b388ff88;color:#e0d0ff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+html.cgnochat #chatform,html.cgnochat #typing,html.cgnochat #log .m:has(.w),html.cgnochat .scrchat .m:has(.w){display:none!important}
 .vsel{width:100%;background:#0b1224;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:600 14px Rajdhani,sans-serif}
 .vmeter{height:10px;background:#0b1224;border:1px solid var(--line);border-radius:6px;margin-top:8px;overflow:hidden}
 #vtBar{height:100%;width:0;background:#556;transition:width .06s}
@@ -877,7 +878,57 @@ async function cgInit(){
   try{await window.CrazyGames.SDK.init();const env=window.CrazyGames.SDK.environment;CGS.ok=env==='crazygames'||env==='local';}catch(e){CGS.ok=false;}
   if(!CGS.ok)return;
   try{window.CrazyGames.SDK.game.loadingStart();}catch(e){}
-  try{const r=window.CrazyGames.SDK.game.getInviteParam('room');if(r){$('#hcode').value=String(r).toUpperCase();}}catch(e){}
+  const G=window.CrazyGames.SDK.game;
+  // réglages de la plateforme : couper le son, désactiver le chat
+  try{cgApplySettings(G.settings||{});G.addSettingsChangeListener(cgApplySettings);}catch(e){}
+  // pseudo CrazyGames affiché en jeu
+  try{const u=window.CrazyGames.SDK.user&&await window.CrazyGames.SDK.user.getUser();if(u&&u.username){CGS.user=u.username;$('#hname').value=u.username.slice(0,16);}}catch(e){}
+  // rejoindre depuis l'interface CrazyGames (invitation, bouton Rejoindre d'un ami)
+  try{G.addJoinRoomListener(p=>cgJoin(p));}catch(e){}
+  let inv=null;try{inv=G.inviteParams||null;if(!inv){const r=G.getInviteParam('room');if(r)inv={room:r};}}catch(e){}
+  if(inv)CGS.pendingJoin=inv;
+  else{try{if(G.isInstantMultiplayer)CGS.instant=true;}catch(e){}}
+}
+function cgName(){
+  let n=$('#hname').value.trim()||CGS.user||LS.get('dr_name','');
+  if(!n)n='Unit-'+Math.floor(1000+Math.random()*9000);
+  $('#hname').value=n.slice(0,16);return n;
+}
+function cgJoin(p){
+  const code=p&&(p.room||p.roomId||(p.inviteParams&&p.inviteParams.room));
+  if(!code)return;
+  if(ROOM===String(code).toUpperCase())return;
+  if(ROOM){try{socket.emit('leave')}catch(e){}ROOM=null;S=null;}
+  cgName();$('#hcode').value=String(code).toUpperCase();
+  $('#herr').textContent='';join(String(code));
+  // pseudo déjà pris dans ce salon : on ajoute un numéro et on réessaie
+  setTimeout(()=>{if(!ROOM&&/indicatif|callsign/i.test($('#herr').textContent)){$('#hname').value=cgName().slice(0,12)+'-'+Math.floor(10+Math.random()*89);$('#herr').textContent='';join(String(code));}},700);
+  // partie déjà lancée : on entre en spectateur jusqu'à la prochaine manche
+  setTimeout(()=>{if(!ROOM)join(String(code),true,true);},1800);
+}
+function cgApplySettings(st){
+  st=st||{};
+  const mute=!!st.muteAudio;
+  if(mute!==CGMUTE){CGMUTE=mute;['music','fx','narr','voice'].forEach(k=>{try{setVol(k,VOL[k])}catch(e){}});if(mute&&'speechSynthesis' in window)speechSynthesis.cancel();}
+  document.documentElement.classList.toggle('cgnochat',!!st.disableChat);
+}
+/* salon partagé avec CrazyGames : bouton Rejoindre / Inviter de la plateforme */
+let CGROOM='';
+function cgRoomSync(){
+  const g=cgSdk();if(!g)return;
+  try{
+    if(!ROOM||!S||isSpec()){if(CGROOM){g.game.leftRoom();CGROOM='';}return;}
+    const open=(S.phase==='lobby'||S.phase==='end')&&S.players.length<16;
+    const key=ROOM+':'+open;if(key===CGROOM)return;
+    if(!CGROOM.startsWith(ROOM+':'))g.game.updateRoom({roomId:ROOM});
+    g.game.updateRoom({isJoinable:open,inviteParams:{room:ROOM}});
+    CGROOM=key;
+  }catch(e){}
+}
+function cgFirstAction(){
+  if(!cgSdk())return;
+  if(CGS.pendingJoin){const p=CGS.pendingJoin;CGS.pendingJoin=null;cgJoin(p);}
+  else if(CGS.instant&&!ROOM){CGS.instant=false;cgName();VIS='private';join(null);}   // partie instantanée : salon privé neuf, réglages par défaut
 }
 function cgLoaded(){const g=cgSdk();if(g)try{g.game.loadingStop();}catch(e){}}
 function cgPlay(on){const g=cgSdk();if(!g||CGS.playing===on)return;CGS.playing=on;try{on?g.game.gameplayStart():g.game.gameplayStop();}catch(e){}}
@@ -889,7 +940,7 @@ const params=new URLSearchParams(location.search);
 $('#hname').value=LS.get('dr_name','');
 if(params.get('room'))$('#hcode').value=params.get('room').toUpperCase();
 
-function show(id){if(id!=='game')cgPlay(false);$('#home').classList.toggle('hidden',id!=='home');$('#game').classList.toggle('hidden',id!=='game');$('#screen').classList.toggle('hidden',id!=='screen');$('#foot').classList.toggle('hidden',id!=='home');$('#setHome').classList.toggle('hidden',id!=='home');if(id==='home')socket.emit('browse',true);}
+function show(id){if(id!=='game'){cgPlay(false);setTimeout(()=>{try{cgRoomSync()}catch(e){}},0);}$('#home').classList.toggle('hidden',id!=='home');$('#game').classList.toggle('hidden',id!=='game');$('#screen').classList.toggle('hidden',id!=='screen');$('#foot').classList.toggle('hidden',id!=='home');$('#setHome').classList.toggle('hidden',id!=='home');if(id==='home')socket.emit('browse',true);}
 let VIS=LS.get('dr_vis','private');
 function renderVis(){document.querySelectorAll('#visPick button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIS))}
 document.querySelectorAll('#visPick button').forEach(b=>b.onclick=()=>{VIS=b.dataset.v;LS.set('dr_vis',VIS);renderVis()});
@@ -940,7 +991,7 @@ $('#hcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinBtn').clic
 $('#hname').addEventListener('keydown',e=>{if(e.key==='Enter')($('#hcode').value.trim()?$('#joinBtn'):$('#createBtn')).click()});
 
 socket.on('connect',()=>{
-  cgReady.then(cgLoaded);
+  cgReady.then(()=>{cgLoaded();cgFirstAction();});
   if(SCR){socket.emit('screen',{room:SCR,token:OVL?'':LS.get('dr_tokens',{})[SCR],okey:OVL?OKEY:''},res=>{if(!res||res.error){if(OVL){$('#scrPh').textContent='OVERLAY ?';$('#scrPr').textContent=LANG==='en'?'Invalid or expired overlay address: copy it again from the game (OBS button).':'Adresse d’overlay invalide ou expirée : recopie-la depuis le jeu (bouton OBS).';}else exitScreen(false);}});show('screen');renderScreen();return;}
   if(!ROOM)socket.emit('browse',true);
   if(ROOM)join(ROOM,true);
@@ -968,6 +1019,7 @@ socket.on('state',v=>{try{onState(v)}catch(e){reportErr(e,'state '+(v&&v.phase))
 setInterval(()=>{if(ROOM&&S&&S.phase!=='lobby'&&S.phase!=='end'&&deadline&&Date.now()>deadline+6000&&Date.now()-lastState>6000){lastState=Date.now();socket.emit('resync');}},2000);
 function onState(v){
   try{cgPlay(!!v&&v.phase!=='lobby'&&v.phase!=='end'&&!(v.me&&v.me.spec));}catch(e){}
+  setTimeout(()=>{try{cgRoomSync()}catch(e){}},0);
   if(!ROOM)return;
   lastState=Date.now();
   const prev=S;S=v;deadline=Date.now()+v.remaining;
@@ -1630,7 +1682,7 @@ function renderOverlay(){
    ========================================================= */
 let NARR=LS.get('dr_narr',true);
 function narrate(text,quiet){
-  if(!NARR||!('speechSynthesis' in window))return;
+  if(!NARR||CGMUTE||!('speechSynthesis' in window))return;
   const clean=String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
   if(!clean)return;
   const u=new SpeechSynthesisUtterance(clean);
@@ -1677,7 +1729,8 @@ function renderVoiceBar(){
    ========================================================= */
 const ANIM={};
 const VOL=Object.assign({music:70,fx:70,narr:100,voice:100},LS.get('mt_vol',{}));
-const volF=k=>Math.max(0,Math.min(100,+VOL[k]||0))/(k==='music'||k==='fx'?70:100);
+let CGMUTE=false;
+const volF=k=>CGMUTE?0:Math.max(0,Math.min(100,+VOL[k]||0))/(k==='music'||k==='fx'?70:100);
 const SND={ctx:null,master:null,fx:LS.get('mt_fx',true),music:LS.get('mt_music',true),mus:null,mood:'night'};
 function actx(){
   if(!SND.ctx){try{SND.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
