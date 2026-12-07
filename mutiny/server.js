@@ -45,7 +45,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.12';
+const VERSION = '1.13';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -97,7 +97,7 @@ async function turnServers() {
 app.get('/ice', async (_q, r) => { r.set('cache-control', 'no-store'); r.json({ iceServers: await turnServers() }); });
 const server = http.createServer(app);
 /* origines autorisées pour la version hébergée par CrazyGames (le jeu y tourne dans une iframe) */
-const PLATFORM_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(crazygames\.(com|io|co\.uk|fr|de|es|nl|it|ru|com\.br|pl|ro|no|se|fi|dk|jp|kr|in)|1001juegos\.com|crazygames-sdk\.com)$/i;
+const PLATFORM_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(crazygames\.(com|io|co\.uk|fr|de|es|nl|it|ru|com\.br|pl|ro|no|se|fi|dk|jp|kr|in)|1001juegos\.com|crazygames-sdk\.com|itch\.io|itch\.zone|hwcdn\.net)$/i;   // + itch.io (jeu servi depuis itch.zone / hwcdn.net)
 const okOrigin = o => !o || PLATFORM_ORIGIN.test(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 const io = new Server(server, { maxHttpBufferSize: 1e5, cors: { origin: (o, cb) => cb(null, okOrigin(o)), methods: ['GET', 'POST'] } });
 
@@ -403,6 +403,10 @@ function startGame(r) {
   r.players = r.players.filter(on);
   const n = r.players.length;
   const roles = shuffle(composition(n, r.settings));
+  if (r.train) {                                   // partie d'entraînement : le joueur humain est Éveillé (rôle le plus parlant pour apprendre)
+    const hi = r.players.findIndex(p => !p.bot), wi = roles.indexOf('eveille');
+    if (hi >= 0 && wi >= 0) [roles[hi], roles[wi]] = [roles[wi], roles[hi]];
+  }
   r.players.forEach((p, i) => { p.role = roles[i]; p.alive = true; p.awake = roles[i] === 'eveille' || roles[i] === 'agent'; });
   r.day = 1;
   r.g = { potions: { heal: true, kill: false }, convBlockedUntil: 1, lastProtect: null, scan: {}, votes: {}, wolfVotes: {}, kamiQueue: [], kamiPending: null, winner: null, claims: [], accus: [], captain: null, capVotes: {}, capDone: false, succQueue: [], succPending: null, lastQueue: [], lastPending: null };
@@ -1262,7 +1266,7 @@ io.on('connection', socket => {
     const token = String(data.token || '').slice(0, 64);
     let r;
     if (data.room) { r = rooms.get(String(data.room).toUpperCase().trim()); if (!r) return ack({ error: L('Partie introuvable. Vérifie le code.', 'Game not found. Check the code.') }); }
-    else { if (!name) return ack({ error: L('Choisis un indicatif.', 'Pick a callsign.') }); r = createRoom(); r.settings.public = !data.solo && !!data.public; r.solo = !!data.solo; }
+    else { if (!name) return ack({ error: L('Choisis un indicatif.', 'Pick a callsign.') }); r = createRoom(); r.settings.public = !data.solo && !data.train && !!data.public; r.solo = !!data.solo || !!data.train; r.train = !!data.train; }
     let p = token && everyone(r).find(x => x.token === token);
     if (!p && data.spectate) {
       if (!name) return ack({ error: L('Choisis un indicatif.', 'Pick a callsign.') });

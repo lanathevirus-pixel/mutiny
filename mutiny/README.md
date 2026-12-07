@@ -177,3 +177,10 @@ Exigences multijoueur CrazyGames prises en charge :
 - **Réglages de la plateforme** : `muteAudio` coupe tout le son (musique, effets, narrateur, vocal), `disableChat` masque la saisie et les messages des joueurs.
 - Modération du chat : filtre d'insultes déjà en place. Après une manche, tout le monde revient dans le même salon.
 - Tailles de salon à déclarer à l'envoi : 4 à 16 joueurs.
+
+
+## Prise en main (tutoriel jouable)
+À la première visite, le joueur arrive directement dans une **partie d'entraînement** contre des bots, où il est Éveillé. Une bulle de conseils lui dit quoi faire à chaque phase (pirater une cible, élire un chef, débattre, voter) ; le tutoriel peut être passé à tout moment. Le bouton 🎓 TUTORIAL relance cette partie guidée ; « 📖 Full illustrated rules » ouvre les règles détaillées.
+
+## Version itch.io
+Même principe que la version CrazyGames, sans SDK : `index.html`, `socket.io.min.js`, `favicon.svg` dans un zip, connexion au serveur Render. Le serveur accepte les domaines itch.io / itch.zone / hwcdn.net. Les liens d'invitation pointent vers le site principal.
