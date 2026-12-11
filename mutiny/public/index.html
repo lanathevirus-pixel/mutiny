@@ -253,6 +253,7 @@ body.coachsel #seats .seat.sel .ava{animation:coachpulse 1.1s ease-in-out infini
 #foot{position:fixed;left:10px;bottom:8px;z-index:30;display:flex;align-items:center;gap:8px;font:500 11px Rajdhani,sans-serif;color:#ffffff55;pointer-events:none}
 #foot>*{pointer-events:auto}
 #foot{right:10px}
+#foot .ping{font-size:10px;margin-left:6px;opacity:.7}#foot .ping.ok{color:#4dffa6}#foot .ping.mid{color:#ffc94d}#foot .ping.bad{color:#ff5e7a}
 #foot .bld{opacity:.45;font-size:10px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 #foot a#legalBtn{color:#ffffff66;text-decoration:none}#foot a#legalBtn:hover{color:#fff;text-decoration:underline}
 #foot .kofi{position:fixed;right:10px;bottom:8px}
@@ -549,7 +550,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
 <div id="ovl"></div>
 <div id="coach" class="hidden" role="status" aria-live="polite"></div>
 <button class="iconbtn" id="setHome">⚙️ <span data-i18n="bSet"></span></button>
-<div id="foot"><span>Copyright © LTV 2026</span><span>·</span><a href="#" id="legalBtn" data-i18n="legal"></a><span id="buildTag" class="bld"></span></div>
+<div id="foot"><span>Copyright © LTV 2026</span><span>·</span><a href="#" id="legalBtn" data-i18n="legal"></a><span id="buildTag" class="bld"></span><span id="pingTag" class="ping"></span></div>
 <button id="peekBtn" class="hidden"></button>
 <div id="flash"></div>
 <div id="audiobox"></div>
@@ -561,7 +562,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
    ========================================================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MEM={};
+const LS={get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}try{const v=sessionStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in MEM?MEM[k]:d},
+  set(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return}catch(e){}try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* identifiant de ce navigateur : une seule partie à la fois, et reprise de sa place */
+const DEV=LS.get('mt_dev',null)||(()=>{const d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^\w-]/g,'').slice(0,36);LS.set('mt_dev',d);return d;})();
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),String(m).length>70?6000:2400)}
 
 /* ---------- traductions ---------- */
@@ -1037,7 +1042,7 @@ function join(code,silent,spectate,solo,train){
   if(name)LS.set('dr_name',name);
   const tokens=LS.get('dr_tokens',{});
   const c=code?code.toUpperCase():null;
-  socket.emit('join',{room:c,name,token:c?tokens[c]:null,public:!c&&VIS==='public',spectate:!!spectate,solo:!!solo,train:!!train,look:LOOK},res=>{
+  socket.emit('join',{room:c,name,token:c?tokens[c]:null,public:!c&&VIS==='public',spectate:!!spectate,solo:!!solo,train:!!train,look:LOOK,dev:DEV},res=>{
     if(!res||res.error){if(!silent)$('#herr').textContent=res?tr(res.error):t('connError');if(ROOM&&!silent){ROOM=null;show('home')}return}
     $('#herr').textContent='';
     ROOM=res.code;ME=res.id;tokens[ROOM]=res.token;LS.set('dr_tokens',tokens);
@@ -1056,6 +1061,8 @@ $('#specBtn').onclick=()=>{const c=$('#hcode').value.trim();if(c.length<5){$('#h
 $('#hcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinBtn').click()});
 $('#hname').addEventListener('keydown',e=>{if(e.key==='Enter')($('#hcode').value.trim()?$('#joinBtn'):$('#createBtn')).click()});
 
+let PING=0;
+setInterval(()=>{if(!socket.connected)return;const t=performance.now();socket.timeout(4000).emit('ping2',t,(err)=>{if(err)return;PING=Math.round(performance.now()-t);const el=$('#pingTag');if(el){el.textContent=PING+' ms';el.className='ping '+(PING<120?'ok':PING<250?'mid':'bad');el.title=LANG==='en'?'Connection to the game server':'Connexion au serveur de jeu';}});},3000);
 socket.on('connect',()=>{
   cgReady.then(()=>{cgLoaded();if(!cgFirstAction())maybeOnboard();});
   if(SCR){socket.emit('screen',{room:SCR,token:OVL?'':LS.get('dr_tokens',{})[SCR],okey:OVL?OKEY:''},res=>{if(!res||res.error){if(OVL){$('#scrPh').textContent='OVERLAY ?';$('#scrPr').textContent=LANG==='en'?'Invalid or expired overlay address: copy it again from the game (OBS button).':'Adresse d’overlay invalide ou expirée : recopie-la depuis le jeu (bouton OBS).';}else exitScreen(false);}});show('screen');renderScreen();return;}

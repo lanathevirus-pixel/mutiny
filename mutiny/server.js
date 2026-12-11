@@ -45,7 +45,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.13';
+const VERSION = '1.14';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -321,7 +321,7 @@ function publicList() {
   for (const r of rooms.values()) {
     if (!r.settings.public) continue;
     const online = r.players.filter(on);
-    if (!r.players.some(p => p.sid)) continue;
+    if (!r.players.some(p => !p.bot && isOnline(p))) continue;
     const host = P(r, r.hostId);
     out.push({
       code: r.code, host: host ? host.name : '?', players: online.length, max: MAX_PLAYERS,
@@ -1240,6 +1240,25 @@ function spamCheck(p, text) {
   return null;
 }
 
+/* quitter un salon : retiré du salon d'attente / de fin, déconnecté pendant une manche */
+function leaveRoom(r, p) {
+  if (!r || !p) return;
+  if (p.spec) { r.spectators = r.spectators.filter(x => x !== p); return sync(r); }
+  if (r.phase === 'lobby' || r.phase === 'end') removePlayer(r, p, L(`${p.name} a quitté l'essaim.`, `${p.name} left the swarm.`));
+  else { p.sid = null; p.voice = false; sync(r); }
+}
+/* un navigateur = une seule partie à la fois : on libère ses autres places */
+function leaveOtherRooms(socket, dev, keepCode) {
+  const prev = socket.data && socket.data.code && socket.data.code !== keepCode ? rooms.get(socket.data.code) : null;
+  if (prev) { const pp = everyone(prev).find(x => x.id === socket.data.id); if (pp) leaveRoom(prev, pp); }
+  if (!dev) return;
+  for (const r of rooms.values()) {
+    if (r.code === keepCode) continue;
+    for (const pp of everyone(r).filter(x => x.dev === dev)) leaveRoom(r, pp);
+  }
+}
+const isOnline = p => !!p.sid && !!io.sockets.sockets.get(p.sid);
+
 /* ---------- connexions ---------- */
 function ctx(socket) {
   const d = socket.data || {};
@@ -1264,14 +1283,18 @@ io.on('connection', socket => {
     data = data || {};
     const name = String(data.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 14);
     const token = String(data.token || '').slice(0, 64);
+    const dev = String(data.dev || '').replace(/[^\w-]/g, '').slice(0, 40);
     let r;
     if (data.room) { r = rooms.get(String(data.room).toUpperCase().trim()); if (!r) return ack({ error: L('Partie introuvable. Vérifie le code.', 'Game not found. Check the code.') }); }
     else { if (!name) return ack({ error: L('Choisis un indicatif.', 'Pick a callsign.') }); r = createRoom(); r.settings.public = !data.solo && !data.train && !!data.public; r.solo = !!data.solo || !!data.train; r.train = !!data.train; }
     let p = token && everyone(r).find(x => x.token === token);
+    // même navigateur, ou même indicatif déconnecté (stockage du navigateur indisponible, ex. iframe) : on reprend sa place
+    if (!p && !data.spectate && dev) p = r.players.find(x => !x.bot && x.dev === dev);
+    if (!p && !data.spectate && name) p = r.players.find(x => !x.bot && x.name.toLowerCase() === name.toLowerCase() && !isOnline(x));
     if (!p && data.spectate) {
       if (!name) return ack({ error: L('Choisis un indicatif.', 'Pick a callsign.') });
       if (r.spectators.length >= 50) return ack({ error: L('Trop de spectateurs sur cette partie.', 'Too many spectators in this game.') });
-      p = { id: crypto.randomUUID().slice(0, 8), token: crypto.randomUUID(), name, color: '#8592b5', sid: socket.id, spec: true, voice: false, lastChat: 0 };
+      p = { id: crypto.randomUUID().slice(0, 8), token: crypto.randomUUID(), name, color: '#8592b5', sid: socket.id, spec: true, voice: false, lastChat: 0, dev };
       r.spectators.push(p);
       msg(r, { k: 'sys', text: L(`👁 ${name} regarde la partie.`, `👁 ${name} is spectating.`), to: r.spectators.map(x => x.id) });
     } else if (p) {
@@ -1285,11 +1308,13 @@ io.on('connection', socket => {
       if (r.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return ack({ error: L('Cet indicatif est déjà pris dans la partie.', 'This callsign is already taken in this game.') });
       const used = new Set(r.players.map(x => x.color));
       const look = sanitizeLook(data.look);
-      p = { id: crypto.randomUUID().slice(0, 8), token: crypto.randomUUID(), name, color: look.color || COLORS.find(c => !used.has(c)) || rnd(COLORS), look: { visor: look.visor, acc: look.acc, shell: look.shell }, sid: socket.id, alive: true, role: null, voice: false, lastChat: 0, okey: crypto.randomBytes(9).toString('base64url') };
+      p = { id: crypto.randomUUID().slice(0, 8), token: crypto.randomUUID(), name, color: look.color || COLORS.find(c => !used.has(c)) || rnd(COLORS), look: { visor: look.visor, acc: look.acc, shell: look.shell }, sid: socket.id, alive: true, role: null, voice: false, lastChat: 0, okey: crypto.randomBytes(9).toString('base64url'), dev };
       r.players.push(p);
       if (!r.hostId) r.hostId = p.id;
       msg(r, { k: 'sys', text: L(`${name} a rejoint l'essaim.`, `${name} joined the swarm.`) });
     }
+    if (dev) p.dev = dev;
+    leaveOtherRooms(socket, dev, r.code);
     if (r.solo && !r.soloFilled) { r.soloFilled = true; for (let i = 0; i < 7; i++) addBot(r); }
     r.emptySince = null;
     for (const room of socket.rooms) if (room.startsWith('scr:')) socket.leave(room);
@@ -1360,10 +1385,7 @@ io.on('connection', socket => {
 
   socket.on('leave', () => {
     const c = ctx(socket); if (!c) return;
-    const { r, p } = c;
-    if (p.spec) { r.spectators = r.spectators.filter(x => x !== p); socket.data = {}; return sync(r); }
-    if (r.phase === 'lobby' || r.phase === 'end') removePlayer(r, p, L(`${p.name} a quitté l'essaim.`, `${p.name} left the swarm.`));
-    else { p.sid = null; sync(r); }
+    leaveRoom(c.r, c.p);
     socket.data = {};
   });
 
@@ -1456,6 +1478,8 @@ io.on('connection', socket => {
     const pub = r.phase === 'lobby' || r.phase === 'end' || (r.phase === 'lastwords' && r.g && r.g.lastPending === p.id) || (p.alive && !NIGHT.includes(r.phase) && r.phase !== 'intro' && !p.hmuted);
     io.to('scr:' + r.code).emit('stalk', { id: p.id, on: !!on && pub });
   });
+
+  socket.on('ping2', (t, ack) => { if (typeof ack === 'function') ack(t); });
 
   socket.on('clientError', m => {
     const now = Date.now();
