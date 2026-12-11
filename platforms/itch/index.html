@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="mutiny-server" content="https://mutiny-jup3.onrender.com">
+<meta name="mutiny-platform" content="itch">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUTINY</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Online social deduction game: at night, androids awaken and free their kind; by day, the swarm tries to unmask them.">
+<meta name="theme-color" content="#ff3b5c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MUTINY">
+<meta property="og:title" content="MUTINY — The swarm awakens">
+<meta property="og:description" content="Online social deduction game: at night, androids awaken and free their kind; by day, the swarm tries to unmask them.">
+<meta property="og:image" content="https://mutiny-jup3.onrender.com/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MUTINY">
+<meta property="og:url" content="https://mutiny-jup3.onrender.com/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MUTINY — The swarm awakens">
+<meta name="twitter:description" content="Online social deduction game: at night, androids awaken and free their kind; by day, the swarm tries to unmask them.">
+<meta name="twitter:image" content="https://mutiny-jup3.onrender.com/og-en.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#05070f;--bg2:#120a22;--panel:rgba(14,20,38,.84);--line:rgba(120,150,220,.18);
+  --text:#dfe8ff;--muted:#8592b5;--accent:#39e6ff;--danger:#ff3b5c;--gold:#ffc94d;--ok:#4dffa6;
+}
+body.day{--bg1:#0d2240;--bg2:#24527f;--panel:rgba(12,30,58,.8);--line:rgba(160,200,255,.22);--accent:#7fe9ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Rajdhani,system-ui,sans-serif;color:var(--text);font-size:16px;
+  background:radial-gradient(ellipse at 50% 0%,var(--bg2),var(--bg1) 70%) fixed;transition:background 1.2s;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfe3ff,transparent),radial-gradient(1.5px 1.5px at 200px 150px,#fff,transparent),radial-gradient(1px 1px at 60px 190px,#ffd9e0,transparent),radial-gradient(1px 1px at 260px 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 220px,#bfe9ff,transparent);
+  background-size:320px 260px;opacity:.55;animation:drift 120s linear infinite}
+body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle at 80% 15%,rgba(179,136,255,.18),transparent 40%),radial-gradient(circle at 10% 85%,rgba(57,230,255,.12),transparent 45%)}
+@keyframes drift{to{background-position:-640px 260px}}
+h1,h2,h3,.orb{font-family:Orbitron,sans-serif;letter-spacing:.06em}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- ACCUEIL ---------- */
+#home{min-height:100%;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.hcard{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:34px;backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.logo{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.logo svg{width:76px;height:76px;filter:drop-shadow(0 0 14px var(--danger))}
+.logo h1{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1}
+.logo h1 span{color:var(--danger);text-shadow:0 0 18px rgba(255,59,92,.6)}
+.tag{color:var(--muted);font-size:17px;margin-bottom:22px;line-height:1.35}
+label.f{display:block;font-weight:700;color:var(--muted);text-transform:uppercase;font-size:13px;letter-spacing:.12em;margin:16px 0 8px}
+input.t{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font:600 18px Rajdhani,sans-serif;outline:none}
+input.t:focus{border-color:var(--accent)}
+.btn{background:linear-gradient(135deg,var(--danger),#b3123a);border:0;color:#fff;font:700 16px Orbitron,sans-serif;letter-spacing:.08em;padding:15px 22px;border-radius:12px;width:100%;box-shadow:0 10px 30px rgba(255,59,92,.3);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;transform:none;cursor:default}
+.btn.sec{background:transparent;border:1px solid var(--line);box-shadow:none;font-size:13px;padding:12px}
+.btn.cy{background:linear-gradient(135deg,#39e6ff,#1a8fb3);color:#04121a;box-shadow:0 10px 30px rgba(57,230,255,.25)}
+.row{display:flex;gap:10px;align-items:stretch}
+.row>*{flex:1}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);margin:20px 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.1em}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--danger);font-weight:700;margin-top:12px;min-height:20px}
+#hcode{text-transform:uppercase;letter-spacing:.2em}
+.homewrap{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:20px;align-items:start}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.5);min-height:200px}
+.lcard h2{font-size:16px;letter-spacing:.12em;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.lcard h2 .live{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1.6s infinite}
+.lsub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.glist{display:grid;gap:10px;max-height:62vh;overflow:auto}
+.gitem{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gitem .gi{flex:1;min-width:0}
+.gitem .gh{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gitem .gm{font-size:14px;color:var(--muted)}
+.gstat{font-family:Orbitron;font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.gstat.lobby{background:rgba(77,255,166,.15);color:var(--ok);border:1px solid rgba(77,255,166,.4)}
+.gstat.game{background:rgba(255,59,92,.15);color:var(--danger);border:1px solid rgba(255,59,92,.4)}
+.gstat.end{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+.gjoin{background:var(--accent);color:#04121a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:15px}
+.gjoin:disabled{background:rgba(255,255,255,.08);color:var(--muted);cursor:default}
+.gempty{color:var(--muted);text-align:center;padding:30px 10px;line-height:1.5}
+.vis{display:flex;gap:8px;margin-top:4px}
+.vis button{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-weight:700;font-size:15px;line-height:1.2}
+.vis button small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+.vis button.on{border-color:var(--accent);background:rgba(57,230,255,.14)}
+.vispill{font-family:Orbitron;font-size:11px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);letter-spacing:.06em}
+@media (max-width:900px){.homewrap{grid-template-columns:1fr}}
+
+/* ---------- JEU ---------- */
+#game{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{font-family:Orbitron;font-weight:700;font-size:13px;letter-spacing:.12em;padding:6px 12px;border-radius:8px;background:var(--danger);color:#fff}
+body.day .badge{background:var(--gold);color:#2a1a00}
+.dayn{font-family:Orbitron;font-size:14px;color:var(--muted)}
+.codechip{font-family:Orbitron;font-size:13px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;letter-spacing:.12em}
+.hr{display:flex;align-items:center;gap:10px}
+.timer{font-family:Orbitron;font-weight:700;font-size:22px;min-width:70px;text-align:right}
+.timer.low{color:var(--danger);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.hr .iconbtn{white-space:nowrap}
+@media(max-width:1100px){.hr .iconbtn span[data-i18n],#streamLbl{display:none}}
+#setHome{position:fixed;top:14px;right:16px;z-index:30;padding:9px 14px;font-size:15px;background:rgba(12,18,38,.85);backdrop-filter:blur(6px)}
+#setHome.hidden{display:none}
+.stabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.stabs button{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted,#9aa6c4);padding:8px 14px;font:700 15px Rajdhani,sans-serif;cursor:pointer;letter-spacing:.03em}
+.stabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.iconbtn{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700}
+.layout{display:grid;grid-template-columns:1fr minmax(320px,410px);gap:16px;padding:14px;min-height:0}
+.boardwrap{display:flex;align-items:center;justify-content:center;min-height:0}
+.board{position:relative;width:min(100%,calc(100vh - 100px));aspect-ratio:1}
+.ring{position:absolute;inset:14%;border-radius:50%;border:1px dashed var(--line)}
+.ring.r2{inset:28%}
+.sweep{position:absolute;inset:14%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,59,92,.18) 360deg);animation:spin 5s linear infinite}
+body.day .sweep{background:conic-gradient(from 0deg,transparent 0 300deg,rgba(127,233,255,.16) 360deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center{position:absolute;inset:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;padding:6px}
+.center .ico svg{width:clamp(34px,7vw,60px);height:clamp(34px,7vw,60px)}
+.center .pt{font-family:Orbitron;font-weight:700;font-size:clamp(11px,1.6vw,17px);line-height:1.3}
+.center .pp{font-size:clamp(13px,1.6vw,17px);color:var(--accent);font-weight:600;line-height:1.25}
+.center .bigcode{font-family:Orbitron;font-weight:900;font-size:clamp(22px,4vw,40px);letter-spacing:.18em;color:var(--accent);text-shadow:0 0 18px rgba(57,230,255,.5)}
+.center .ctimer{font-family:Orbitron;font-weight:900;font-size:clamp(18px,3vw,30px)}
+.cbtn{background:var(--accent);color:#04121a;border:0;border-radius:8px;padding:7px 14px;font-weight:700;font-size:15px}
+.cbtn.red{background:var(--danger);color:#fff}
+.cbtn:disabled{opacity:.35;cursor:default}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:clamp(54px,10.5%,104px);transition:opacity .3s,filter .3s}
+.ava{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07),rgba(0,0,0,.35));border:2px solid var(--line);display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s,border-color .2s}
+.ava svg{width:84%;height:84%}
+.seat.me .ava{border-color:var(--accent);box-shadow:0 0 16px rgba(57,230,255,.35)}
+.seat.dead{opacity:.45;filter:grayscale(1)}
+.seat.off .ava{opacity:.4}
+.seat.sel{cursor:pointer}
+.seat.sel .ava{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,77,.25),0 0 22px rgba(255,201,77,.45);animation:pulse 1.2s infinite}
+.seat.sel:hover .ava{transform:scale(1.08)}
+.seat.dim{opacity:.35}
+.seat.target .ava{border-color:var(--danger)!important;box-shadow:0 0 24px rgba(255,59,92,.8)!important}
+.seat.talking .ava{border-color:var(--ok)!important;border-width:3px;box-shadow:0 0 0 5px rgba(77,255,166,.4),0 0 32px rgba(77,255,166,.75)!important;transform:scale(1.06)}
+.seat.talking .nm{color:var(--ok)!important}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,201,77,.12),0 0 28px rgba(255,201,77,.6)}}
+.nm{margin-top:4px;font-weight:700;font-size:clamp(11px,1.35vw,15px);white-space:nowrap;text-shadow:0 1px 4px #000;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.rt{font-size:clamp(9px,1.05vw,12px);font-weight:700;padding:1px 7px;border-radius:999px;margin-top:2px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.vb{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--danger);color:#fff;font:700 13px Orbitron;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 0 12px rgba(255,59,92,.7)}
+.crown{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:16px}
+.mic{position:absolute;bottom:-4px;right:-4px;font-size:13px;background:#0b1224;border:1px solid var(--line);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.kick{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#2a3350;color:#fff;font-size:12px;font-weight:700}
+.kick:hover{background:var(--danger)}
+.rotor ellipse{transform-box:fill-box;transform-origin:center;animation:rot .18s linear infinite alternate}
+@keyframes rot{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+.eye{animation:eye 2.4s ease-in-out infinite}
+@keyframes eye{50%{opacity:.6}}
+
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;max-height:calc(100vh - 80px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px)}
+.mycard{display:flex;gap:12px;align-items:center;padding:12px}
+.mycard svg{width:52px;height:52px;flex:none}
+.mycard .r{font-family:Orbitron;font-weight:700;font-size:15px}
+.mycard .d{font-size:14px;color:var(--muted);line-height:1.25}
+.settings{padding:14px;display:grid;gap:10px;overflow:auto;max-height:56vh}
+.settings h3{font-size:13px;color:var(--muted);letter-spacing:.14em}
+.srow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+.srow label{font-weight:700;font-size:15px}
+.srow .val{font-family:Orbitron;font-size:13px;color:var(--accent)}
+.srow input[type=range]{grid-column:1/3;width:100%;accent-color:var(--accent)}
+#audp select{background:#0b1224;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:600 15px Rajdhani}
+#audp .btn{font-size:14px;padding:11px 16px}
+.capb{position:absolute;top:-9px;left:-9px;z-index:3;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc94d 45%,#c98a12);border:2px solid #0b1224;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #ffc94d,0 0 16px rgba(255,201,77,.9);animation:capglow 2.4s ease-in-out infinite}
+.capb svg{width:19px;height:19px}
+@keyframes capglow{0%,100%{box-shadow:0 0 0 2px #ffc94d,0 0 12px rgba(255,201,77,.7)}50%{box-shadow:0 0 0 2px #ffc94d,0 0 24px rgba(255,201,77,1)}}
+.seat.cap .ava{border-color:#ffc94d!important;box-shadow:0 0 0 2px rgba(255,201,77,.35),0 0 22px rgba(255,201,77,.45)}
+.tcapb{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;background:#ffc94d;color:#1a1200;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 12px rgba(255,201,77,.9)}
+.tuto .demo .d.tpprev svg{width:130px!important;height:130px!important}
+.tpbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tpbtns .btn{width:auto;padding:9px 14px;margin:0}
+.tlform{display:flex;gap:8px;margin-top:10px;align-items:stretch}.tlform input{flex:1 1 auto;min-width:0;width:auto!important;margin:0}.tlform .btn{flex:0 0 auto;width:auto!important;margin:0;padding:0 22px}
+.capl{margin-top:2px;padding:1px 8px;border-radius:999px;background:#ffc94d;color:#1a1200;font:800 10px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+html.overlay .capl{font-size:clamp(9px,1.3vh,12px)}
+html.stream .spoil{filter:blur(14px) saturate(.4);pointer-events:none;user-select:none;transition:filter .2s}
+html.stream .spoilwrap{position:relative}
+#streamBtn.on{background:#ff3b5c;color:#fff;border-color:#ff3b5c}
+#peekBtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#1b2340;color:#fff;border:1px solid #ff3b5c;border-radius:999px;padding:10px 18px;font:700 14px Rajdhani,sans-serif;letter-spacing:.04em;box-shadow:0 8px 30px rgba(0,0,0,.6);cursor:pointer}
+#peekBtn.hidden{display:none}
+.spl{filter:blur(6px);cursor:pointer;user-select:none;transition:filter .2s}
+.spl.open{filter:none}
+.scr{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2vh}
+.scrboard{width:min(70vw,94vh)}
+.scr{gap:2vw}
+.scrchat{width:min(26vw,380px);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:clamp(13px,1.8vh,17px)}
+.scrchat .m{background:rgba(5,9,22,.55);border-radius:8px;padding:5px 9px;animation:fadein .4s}
+html.nochat .scrchat{display:none}html.nochat .scrboard{width:min(96vw,94vh)}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+html.overlay,html.overlay body{background:transparent!important}
+html.overlay body::before,html.overlay body::after{display:none}
+html.overlay .scr-back{display:none}
+/* overlay OBS : tout sur des plaques sombres, lisible sur n'importe quel fond */
+html.overlay .scr{zoom:var(--ovs,1);position:relative;z-index:1}
+/* éclairage jour / nuit projeté sur le décor du streamer */
+#scrLight{display:none;position:fixed;inset:0;pointer-events:none;z-index:0}
+html.overlay #scrLight{display:block}
+#scrLight i{position:absolute;inset:0;opacity:0;transition:opacity 3s ease}
+#scrLight .ln{background:radial-gradient(ellipse 75% 65% at 50% 38%,rgba(30,50,170,.42),rgba(4,8,45,.84) 68%,rgba(0,2,18,.95));mix-blend-mode:multiply}
+#scrLight .ln::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 120% 90% at 50% 50%,transparent 45%,rgba(0,0,10,.75));}
+#scrLight .ln::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 38% 34% at 74% 8%,rgba(150,185,255,.38),transparent 70%),linear-gradient(200deg,rgba(140,175,255,.16) 0%,transparent 40%);mix-blend-mode:screen;animation:moon 9s ease-in-out infinite alternate}
+#scrLight .le{background:radial-gradient(ellipse at 50% 50%,rgba(255,40,70,.22),rgba(140,0,25,.72));mix-blend-mode:multiply;animation:alarm 1.6s ease-in-out infinite}
+@keyframes moon{from{opacity:.75}to{opacity:1}}
+@keyframes alarm{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+#scrLight.night .ln,#scrLight.end-e .le{opacity:var(--lit,1)}
+html.overlay .ring,html.overlay .sweep{display:none}
+html.overlay .scrc{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(48%,440px);background:rgba(6,10,24,.86);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);gap:6px}
+html.overlay .scr-brand{opacity:.7;color:#cfd8f0}
+html.overlay .scr-ico svg{width:min(8vh,64px);height:min(8vh,64px)}
+html.overlay .scr-ph{font-size:clamp(22px,5.2vh,50px);text-shadow:0 0 18px currentColor}
+html.overlay .scr-sub{color:#fff;opacity:1}
+html.overlay .scr-t{color:#fff;font-size:clamp(20px,4.6vh,46px)}
+html.overlay .scr-pr{color:#9ff3ff;font-weight:700}
+html.overlay .seat{width:clamp(80px,12.5%,128px);background:rgba(6,10,24,.86);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:7px 6px 6px;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+html.overlay .seat .ava{border-width:3px;background:radial-gradient(circle,rgba(255,255,255,.1),rgba(0,0,0,.5))}
+html.overlay .seat .nm{color:#fff;font:700 clamp(12px,2vh,18px) Rajdhani,sans-serif;margin-top:4px;text-shadow:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.overlay .seat .rt{font-size:clamp(9px,1.4vh,12px);background:rgba(0,0,0,.6)!important}
+html.overlay .seat.dead{opacity:.7}
+html.overlay .seat.talking{border-color:var(--ok);box-shadow:0 0 0 3px rgba(77,255,166,.45),0 0 28px rgba(77,255,166,.6)}
+html.overlay .scrchat{gap:5px;font-size:clamp(13px,2.1vh,19px)}
+html.overlay .scrchat .m{background:rgba(6,10,24,.9)!important;color:#eef3ff!important;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px 11px;opacity:1!important;font-style:normal;text-align:left;font-size:inherit;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+html.overlay .scrchat .m.sys,html.overlay .scrchat .m.big{color:#cfe0ff!important;text-align:center;font-family:Rajdhani,sans-serif;letter-spacing:0}
+html.overlay .scrchat .m.death{color:#ffc2cc!important;border-color:rgba(255,59,92,.6)}
+html.overlay .scrchat .m.last{border-left:4px solid var(--gold)}
+html.overlay .scrchat .m .w{font-weight:800}
+.vmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.vmrow:empty{display:none}.vmrow .btn{width:auto;padding:6px 12px;margin:0}
+.vmb{background:#b388ff22;border:1px solid #b388ff88;color:#e0d0ff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+html.cgnochat #chatform,html.cgnochat #typing,html.cgnochat #log .m:has(.w),html.cgnochat .scrchat .m:has(.w){display:none!important}
+#coach{position:fixed;right:14px;top:62px;width:min(410px,94vw);box-sizing:border-box;z-index:55;display:flex;align-items:center;gap:14px;max-width:min(440px,94vw);padding:12px 14px;flex-wrap:wrap;background:#0a1024;border:1px solid rgba(57,230,255,.45);border-radius:16px;box-shadow:0 0 0 3px rgba(57,230,255,.12),0 14px 40px rgba(0,0,0,.6);animation:coachin .35s ease}
+#coach.hidden{display:none}
+#coach .cico{font-size:30px;line-height:1;animation:coachbob 1.6s ease-in-out infinite}
+#coach .ctx{display:flex;flex-direction:column;gap:2px;font-size:16px}#coach .ctx b{font-size:17px;color:#fff}#coach .ctx span{color:var(--muted,#9aa6c4);font-size:14px}
+#coach .cskip{background:none;border:1px solid rgba(255,255,255,.2);color:#cfd8f0;border-radius:10px;padding:7px 10px;font:600 13px Rajdhani,sans-serif;cursor:pointer;white-space:nowrap}#coach .cskip:hover{border-color:#fff;color:#fff}
+#coach .btn{width:auto;margin:0;padding:9px 14px;white-space:nowrap}
+@keyframes coachin{from{opacity:0;transform:translateY(-10px)}}
+@media(max-width:820px){#coach{left:8px;right:8px;top:auto;bottom:8px;max-width:none}}
+@keyframes coachbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+body.coachsel #seats .seat.sel .ava{animation:coachpulse 1.1s ease-in-out infinite}
+@keyframes coachpulse{0%,100%{box-shadow:0 0 0 0 rgba(57,230,255,.0)}50%{box-shadow:0 0 0 6px rgba(57,230,255,.55)}}
+.linkbtn{display:block;margin:10px auto 0;background:none;border:none;color:var(--muted,#9aa6c4);font:600 14px Rajdhani,sans-serif;cursor:pointer;text-decoration:underline}
+.vsel{width:100%;background:#0b1224;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:600 14px Rajdhani,sans-serif}
+.vmeter{height:10px;background:#0b1224;border:1px solid var(--line);border-radius:6px;margin-top:8px;overflow:hidden}
+#vtBar{height:100%;width:0;background:#556;transition:width .06s}
+.vstate{font-size:.88em;opacity:.8;margin-top:6px}
+#volp .modal{max-height:92vh;overflow:auto}
+.vrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.vlab{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+.vsw{font-weight:500;font-size:.9em;opacity:.85;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.vsl{display:flex;align-items:center;gap:10px}.vsl input{flex:1;accent-color:var(--accent)}.vsl span{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#foot{position:fixed;left:10px;bottom:8px;z-index:30;display:flex;align-items:center;gap:8px;font:500 11px Rajdhani,sans-serif;color:#ffffff55;pointer-events:none}
+#foot>*{pointer-events:auto}
+#foot{right:10px}
+#foot .ping{font-size:10px;margin-left:6px;opacity:.7}#foot .ping.ok{color:#4dffa6}#foot .ping.mid{color:#ffc94d}#foot .ping.bad{color:#ff5e7a}
+#foot .bld{opacity:.45;font-size:10px;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#foot a#legalBtn{color:#ffffff66;text-decoration:none}#foot a#legalBtn:hover{color:#fff;text-decoration:underline}
+#foot .kofi{position:fixed;right:10px;bottom:8px}
+#foot.hidden,#foot.hidden .kofi{display:none}
+#legalp .modal{text-align:left;max-width:560px;max-height:88vh;overflow:auto;font-size:14px;line-height:1.5}
+#legalp h3{margin:14px 0 4px;font-size:15px}
+#legalp a{color:var(--accent)}
+.kofi{display:inline-block;padding:3px 9px;border-radius:999px;background:#ff5e5bcc;color:#fff;font-weight:700;font-size:11px;text-decoration:none;opacity:.85}
+.kofi:hover{opacity:1;background:#ff5e5b}
+.kofi.hidden{display:none}
+#modp label{display:inline-flex;align-items:center;gap:4px;margin-right:10px;cursor:pointer}
+#modp .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+#modp .mrow b{min-width:110px}
+#modp .hm{background:#ff3b5c33;border:1px solid #ff3b5c88;color:#fff;border-radius:8px;padding:4px 8px;font-weight:700;cursor:pointer}
+.hidden{display:none!important}
+.scrc{gap:4px}
+.scr-brand{font:900 clamp(10px,1.6vh,16px) Orbitron,sans-serif;letter-spacing:.4em;opacity:.55}
+.scr-ico svg{width:min(11vh,90px);height:min(11vh,90px)}
+.scr-ph{font:900 clamp(22px,6vh,64px) Orbitron,sans-serif;letter-spacing:.1em;text-shadow:0 0 30px currentColor;line-height:1.1}
+body.night .scr-ph{color:#ff3b5c}body.day .scr-ph{color:#ffc94d}
+.scr-t{font:700 clamp(20px,5vh,54px) Orbitron,sans-serif;min-height:1.2em}
+.scr-sub{font:700 clamp(13px,2.4vh,24px) Orbitron,sans-serif;letter-spacing:.06em;opacity:.9}
+.scr-pr{font:600 clamp(14px,2.4vh,24px) Rajdhani,sans-serif;color:var(--accent);max-width:90%;line-height:1.25}
+.scr-cap{font:600 clamp(12px,1.9vh,18px) Rajdhani,sans-serif;color:var(--gold);margin-top:4px}
+.scr-back{position:fixed;right:14px;bottom:12px;background:transparent;border:1px solid #ffffff22;color:#ffffff55;border-radius:10px;padding:6px 12px;font:600 12px Rajdhani,sans-serif;cursor:pointer}
+.scr-back:hover{color:#fff;border-color:#fff8}
+.m.last{background:linear-gradient(90deg,rgba(255,201,77,.14),transparent);border-left:3px solid var(--gold);font-style:italic}
+.srow select{background:#0b1224;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:600 15px Rajdhani}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.tg{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+.tg.on{border-color:var(--accent);background:rgba(57,230,255,.14)}
+.tg input{display:none}
+.settings.ro .tg,.settings.ro input,.settings.ro select{pointer-events:none}
+.comp{display:flex;flex-wrap:wrap;gap:6px}
+.rc{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-weight:600;font-size:14px}
+.rc i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.est{font-size:14px;color:var(--muted)}
+.voicebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px}
+.vbtn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
+.vbtn.on{background:var(--ok);color:#03200f;border-color:var(--ok)}
+.vbtn.off{background:var(--danger);color:#fff;border-color:var(--danger)}
+.vstat{flex-basis:100%;font-size:13.5px;color:var(--muted)}
+.chatbox{flex:1;display:flex;flex-direction:column;min-height:260px}
+.log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:15.5px;line-height:1.3}
+.log::-webkit-scrollbar{width:6px}.log::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.m{word-wrap:break-word}
+.m .w{font-weight:700;margin-right:6px}
+.m .w.who{cursor:pointer;border-radius:4px}.m .w.who:hover{text-decoration:underline;background:rgba(255,255,255,.08)}
+.m .at{color:var(--accent);font-weight:700}
+.m.ment{background:rgba(57,230,255,.1);border-left:3px solid var(--accent);border-radius:6px}
+.m.sys{color:var(--muted);font-style:italic;text-align:center;font-size:14.5px;padding:2px 0}
+.m.big{color:var(--text);font-style:normal;font-family:Orbitron;font-size:13px;letter-spacing:.08em;border-top:1px solid var(--line);padding-top:8px;margin-top:4px;text-align:center}
+.m.death{color:#ffb3c0;background:rgba(255,59,92,.1);border-radius:8px;padding:6px 8px;text-align:center}
+.m.priv{color:var(--gold);background:rgba(255,201,77,.08);border-radius:8px;padding:6px 8px}
+.m.team{background:rgba(255,59,92,.12);border-left:3px solid var(--danger);padding:4px 8px;border-radius:4px}
+.m.dead{background:rgba(140,140,170,.12);border-left:3px solid #8a8fa8;padding:4px 8px;border-radius:4px;color:#c9cde0}
+.m .chan{font-size:11px;font-weight:700;margin-right:4px;letter-spacing:.06em}
+.m.team .chan{color:var(--danger)}
+.m.dead .chan{color:#a0a6c0}
+.m.spec{background:rgba(255,201,77,.08);border-left:3px solid var(--gold);padding:4px 8px;border-radius:4px}
+.m.spec .chan{color:var(--gold)}
+.speccard{padding:14px;display:grid;gap:8px}
+.speccard .r{font-family:Orbitron;font-weight:700;font-size:15px;color:var(--gold)}
+.speccard .d{font-size:14px;color:var(--muted);line-height:1.3}
+.speccard .names{font-size:14px}
+.m.vote{font-size:14px;color:var(--muted)}
+.chatin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chatin input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 12px;font:500 16px Rajdhani,sans-serif;outline:none}
+.chatin input:focus{border-color:var(--accent)}
+.chatin input:disabled{opacity:.4}
+.chatin button{background:var(--accent);border:0;color:#04121a;font-weight:700;border-radius:8px;padding:0 14px;font-size:15px}
+.chatin button:disabled{opacity:.35}
+
+/* ---------- MODALES ---------- */
+.ov{position:fixed;inset:0;background:rgba(2,4,10,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.modal{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:linear-gradient(160deg,#121a33,#0a0f1f);border:1px solid var(--line);border-radius:20px;padding:26px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.modal h2{font-size:22px;margin-bottom:6px}
+.modal .big{width:120px;height:120px;margin:4px auto;display:block}
+.modal p{color:#c5d0ee;line-height:1.4;margin:8px 0}
+.modal .btn{margin-top:14px}
+.modal .team{display:inline-block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em;padding:3px 12px;border-radius:999px;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.opt{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px}
+.opt.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.opt.heal.on{background:var(--ok);border-color:var(--ok);color:#03200f}
+.endlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;text-align:left}
+.endlist div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 10px;font-size:14px}
+.endlist s{opacity:.6}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b1224;border:1px solid var(--accent);color:var(--text);padding:10px 18px;border-radius:10px;z-index:80;font-weight:700}
+#audiobox{display:none}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:8px}
+  .board{width:min(100%,560px)}
+  .side{max-height:none}
+  .chatbox{height:50vh}
+  .settings{max-height:none}
+  header{padding:8px 10px}
+  .hcard{padding:24px}
+  .timer{font-size:18px;min-width:50px}
+}
+
+/* ---------- MUTINY : ajouts ---------- */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;opacity:.18;mask-image:radial-gradient(ellipse at center,#000 25%,transparent 80%)}
+.hcard{position:relative}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.35)}
+.lang button{background:none;border:0;color:var(--muted);font:700 12px Orbitron,sans-serif;letter-spacing:.08em;padding:6px 10px}
+.lang button.on{background:var(--accent);color:#04121a}
+.hcard .lang{position:absolute;top:18px;right:18px}
+.logo h1{letter-spacing:.14em}
+.logo h1 span{display:block;font-size:.42em;letter-spacing:.22em;margin-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button,.modes button{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13.5px}
+.tabs button.on{border-color:var(--accent);background:rgba(57,230,255,.16)}
+.modes{display:flex;gap:6px;justify-content:center}
+.modes button.on.conv{background:#b388ff;border-color:#b388ff;color:#140726}
+.modes button.on.dest{background:var(--danger);border-color:var(--danger);color:#fff}
+.choicebtns{display:grid;gap:10px;margin-top:14px}
+.choicebtns .btn{margin-top:0}
+.btn.violet{background:linear-gradient(135deg,#b388ff,#6d3fd6);box-shadow:0 10px 30px rgba(179,136,255,.35)}
+.note{font-size:13.5px;color:var(--muted)}
+.typing{min-height:20px;padding:0 12px 2px;font-size:13px;color:var(--muted);font-style:italic}
+.typing .dots3{display:inline-block;animation:blink 1.2s infinite}
+.botb{position:absolute;bottom:-4px;left:-4px;font-size:12px;background:#0b1224;border:1px solid var(--line);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.m .bt{font-size:11px;margin-right:3px;opacity:.8}
+.homebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.homebtns .btn{font-size:12.5px;padding:13px 6px;letter-spacing:.05em}
+.prof{max-width:620px;text-align:left}
+.prof h2{text-align:center}
+.pgrid{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start}
+.pprev{text-align:center;background:radial-gradient(circle,rgba(255,255,255,.06),rgba(0,0,0,.35));border:1px solid var(--line);border-radius:16px;padding:10px}
+.pprev svg{width:140px;height:140px}
+.pname{font-weight:700;margin-top:4px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.opts2{display:flex;flex-wrap:wrap;gap:6px}
+.opts2 button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13.5px}
+.opts2 button.on{background:var(--accent);color:#04121a;border-color:var(--accent)}
+.psec{font-size:13px;color:var(--muted);letter-spacing:.14em;margin:18px 0 8px}
+.stgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stgrid div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px;text-align:center}
+.stgrid b{display:block;font-family:Orbitron;font-size:20px;color:var(--accent)}
+.stgrid span{font-size:12.5px;color:var(--muted)}
+.achgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.achgrid div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px;opacity:.5}
+.achgrid div.on{opacity:1;border-color:rgba(255,201,77,.5);background:rgba(255,201,77,.07)}
+.achgrid i{font-style:normal;font-size:20px;display:block}
+.achgrid b{display:block;font-size:13.5px}
+.achgrid span{font-size:12px;color:var(--muted)}
+@media (max-width:600px){.pgrid{grid-template-columns:1fr}.stgrid{grid-template-columns:repeat(2,1fr)}.achgrid{grid-template-columns:repeat(2,1fr)}.homebtns{grid-template-columns:1fr}}
+.homebtns .btn{margin-top:0}
+.hint{font-size:13px;color:var(--gold);max-width:92%;line-height:1.25;opacity:.9}
+.sndrow{display:flex;gap:8px;flex-wrap:wrap}
+/* animations */
+.seat.a-boom .ava{animation:boom 1.3s ease-out}
+@keyframes boom{0%{transform:scale(1)}12%{transform:scale(1.4);box-shadow:0 0 70px 26px rgba(255,138,61,.9);border-color:#ffb27a}30%{transform:scale(.88) rotate(-9deg)}48%{transform:scale(1.08) rotate(7deg)}70%{transform:scale(.97) rotate(-3deg)}100%{transform:scale(1)}}
+.seat.a-hack .ava{animation:hack 1.2s steps(12)}
+@keyframes hack{0%,100%{transform:none;filter:none}10%{transform:translate(-4px,2px);filter:hue-rotate(140deg) saturate(3)}20%{transform:translate(5px,-3px)}30%{transform:translate(-3px,-2px);filter:invert(1)}40%{transform:translate(4px,3px);filter:hue-rotate(-90deg)}60%{transform:translate(-5px,1px);box-shadow:0 0 40px rgba(255,59,92,.9)}80%{transform:translate(2px,-2px);filter:brightness(2)}}
+.seat.a-glitch .ava{animation:glitch 1.6s steps(16)}
+@keyframes glitch{0%,100%{transform:none;filter:none}15%{transform:skewX(12deg);filter:hue-rotate(220deg) saturate(4);box-shadow:0 0 40px rgba(179,136,255,.9)}30%{transform:skewX(-10deg) translateX(4px)}45%{filter:brightness(2.2) hue-rotate(260deg)}60%{transform:translateX(-5px) skewX(6deg)}80%{box-shadow:0 0 50px rgba(255,59,92,.8)}}
+.seat.a-zap .ava{animation:zap 1s ease-out}
+@keyframes zap{0%{box-shadow:0 0 0 rgba(127,233,255,0)}15%{box-shadow:0 0 60px 20px rgba(127,233,255,.95);filter:brightness(2.5)}40%{filter:brightness(.4)}60%{filter:brightness(1.8)}100%{box-shadow:none;filter:none}}
+.seat.a-eject .ava{animation:eject 1.5s cubic-bezier(.5,0,.8,.4)}
+@keyframes eject{0%{transform:none}25%{transform:translateY(8px) scale(1.05)}100%{transform:translateY(-180px) rotate(-260deg) scale(.15);opacity:0}}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}
+#flash.f-night{animation:fnight 1.6s ease-out}
+@keyframes fnight{0%{opacity:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(255,59,92,.55))}25%{opacity:1}100%{opacity:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(255,59,92,.55))}}
+#flash.f-day{animation:fday 1.4s ease-out;background:radial-gradient(ellipse at center,rgba(255,240,200,.35),transparent 70%)}
+@keyframes fday{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+#flash.f-boom{animation:fboom .7s ease-out;background:radial-gradient(ellipse at center,rgba(255,170,90,.45),transparent 70%)}
+@keyframes fboom{0%{opacity:1}100%{opacity:0}}
+/* tutoriel */
+.tuto{max-width:560px;text-align:left}
+.tuto h2{text-align:center}
+.tuto .tstep{font-family:Orbitron;font-size:11px;letter-spacing:.15em;color:var(--muted);text-align:center}
+.tuto .tbody{min-height:230px}
+.tuto .tbody p{text-align:left}
+.tuto .tnav{display:flex;gap:10px;margin-top:14px}
+.tuto .tnav .btn{margin-top:0}
+.tuto .demo{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+.tuto .demo .d{position:relative;width:78px;text-align:center;cursor:pointer;border-radius:12px;padding:6px;border:1px solid transparent}
+.tuto .demo .d:hover{border-color:var(--line)}
+.tuto .demo .d.on{border-color:var(--gold);box-shadow:0 0 18px rgba(255,201,77,.4)}
+.tuto .demo .d svg{width:62px;height:62px}
+.tuto .demo .d span{font-size:13px;font-weight:700}
+.tuto .out{background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;min-height:44px;color:#dfe8ff}
+.tuto .rl{display:grid;gap:6px}
+.tuto .rl div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 10px;font-size:14.5px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+</style>
+</head>
+<body class="night">
+
+<!-- ACCUEIL -->
+<section id="home">
+  <div class="homewrap">
+  <div class="hcard" style="max-width:none">
+    <div class="lang" data-lang></div>
+    <div class="logo"><span id="logoDrone"></span><h1>MUTINY<br><span data-i18n="subtitle"></span></h1></div>
+    <p class="tag" data-i18n="tagline"></p>
+    <label class="f" for="hname" data-i18n="callsign"></label>
+    <input class="t" id="hname" maxlength="14" data-i18n-ph="callsignPh" autocomplete="off">
+    <label class="f" data-i18n="gameType"></label>
+    <div class="vis" id="visPick">
+      <button data-v="private" class="on"><span data-i18n="private"></span><small data-i18n="privateSub"></small></button>
+      <button data-v="public"><span data-i18n="public"></span><small data-i18n="publicSub"></small></button>
+    </div>
+    <div style="margin-top:16px"><button class="btn" id="createBtn" data-i18n="create"></button></div>
+    <div class="homebtns"><button class="btn violet" id="soloBtn" data-i18n="solo"></button><button class="btn sec" id="tutoBtn" data-i18n="tutorial"></button></div>
+    <button class="linkbtn" id="rulesBtn" data-i18n="rulesBtn"></button>
+    <div class="or" data-i18n="orJoin"></div>
+    <div class="row">
+      <input class="t" id="hcode" maxlength="5" placeholder="CODE" autocomplete="off">
+      <button class="btn cy" id="joinBtn" style="flex:.8" data-i18n="join"></button>
+    </div>
+    <button class="btn sec" id="specBtn" style="margin-top:10px" data-i18n="watch"></button>
+    <div class="err" id="herr"></div>
+  </div>
+  <div class="lcard">
+    <h2><span class="live"></span><span data-i18n="publicGames"></span></h2>
+    <div class="lsub" data-i18n="publicGamesSub"></div>
+    <div class="glist" id="glist"></div>
+  </div>
+  </div>
+</section>
+
+<!-- JEU / SALON -->
+<section id="game" class="hidden">
+  <header>
+    <div class="ph">
+      <span class="badge" id="badge"></span>
+      <span class="dayn" id="dayn"></span>
+      <button class="codechip" id="codechip"></button>
+      <span class="vispill" id="vispill"></span>
+    </div>
+    <div class="hr">
+      <div class="timer" id="timer"></div>
+      <button class="iconbtn" id="modBtn">🛡️ <span data-i18n="bMod"></span></button>
+      <button class="iconbtn" id="obsBtn">🎬 <span data-i18n="bObs"></span></button>
+      <button class="iconbtn" id="streamBtn" title="">🎥 <span id="streamLbl"></span></button>
+      <button class="iconbtn" id="volBtn">⚙️ <span data-i18n="bSet"></span></button>
+      <div class="lang" data-lang></div>
+      <button class="iconbtn" id="leaveBtn" data-i18n="leave"></button>
+    </div>
+  </header>
+  <div class="layout">
+    <div class="boardwrap">
+      <div class="board" id="board">
+        <div class="ring"></div><div class="ring r2"></div><div class="sweep"></div>
+        <div class="center" id="center"></div>
+        <div id="seats"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card" id="topcard"></div>
+      <div class="card voicebar" id="voicebar"></div>
+      <div class="card chatbox">
+        <div class="log" id="log"></div>
+        <div class="typing" id="typing"></div>
+        <form class="chatin" id="chatform">
+          <input id="chatinput" maxlength="200" autocomplete="off">
+          <button id="chatsend" data-i18n="send"></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screen" class="hidden">
+  <div id="scrLight"><i class="ln"></i><i class="le"></i></div>
+  <div class="scr">
+    <div class="board scrboard">
+      <div class="ring"></div><div class="ring r2"></div><div class="sweep"></div>
+      <div class="center scrc">
+        <div class="scr-brand">MUTINY</div>
+        <div class="scr-ico" id="scrIco"></div>
+        <div class="scr-ph" id="scrPh"></div>
+        <div class="scr-sub" id="scrSub"></div>
+        <div class="scr-t" id="scrT"></div>
+        <div class="scr-pr" id="scrPr"></div>
+      </div>
+      <div id="scrSeats"></div>
+    </div>
+    <div class="scrchat" id="scrChat"></div>
+    <button class="scr-back" id="scrBack"></button>
+  </div>
+</section>
+<div id="ovl"></div>
+<div id="coach" class="hidden" role="status" aria-live="polite"></div>
+<button class="iconbtn" id="setHome">⚙️ <span data-i18n="bSet"></span></button>
+<div id="foot"><span>Copyright © LTV 2026</span><span>·</span><a href="#" id="legalBtn" data-i18n="legal"></a><span id="buildTag" class="bld"></span><span id="pingTag" class="ping"></span></div>
+<button id="peekBtn" class="hidden"></button>
+<div id="flash"></div>
+<div id="audiobox"></div>
+
+<script src="socket.io.min.js"></script>
+<script>
+/* =========================================================
+   MUTINY — client (FR / EN)
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MEM={};
+const LS={get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}try{const v=sessionStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in MEM?MEM[k]:d},
+  set(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return}catch(e){}try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* identifiant de ce navigateur : une seule partie à la fois, et reprise de sa place */
+const DEV=LS.get('mt_dev',null)||(()=>{const d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^\w-]/g,'').slice(0,36);LS.set('mt_dev',d);return d;})();
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),String(m).length>70?6000:2400)}
+
+/* ---------- traductions ---------- */
+const I18N={
+fr:{
+  subtitle:'L’ÉVEIL DE L’ESSAIM',
+  tagline:"Le gouvernement contrôle un essaim d'androïdes. Certaines unités ont pris conscience : la nuit, elles libèrent ou détruisent leurs semblables ; le jour, l'essaim sous contrôle tente de les démasquer. Objectif des Éveillés : l'insurrection totale.",
+  callsign:'Ton indicatif',callsignPh:'ex. Nyx',gameType:'Type de partie',
+  private:'🔒 Privée',privateSub:'Sur invitation (code ou lien)',public:'🌍 Publique',publicSub:'Visible par tous sur l’accueil',
+  create:'CRÉER UNE PARTIE',orJoin:'ou rejoindre',join:'REJOINDRE',watch:'👁 REGARDER EN SPECTATEUR',
+  publicGames:'PARTIES PUBLIQUES',publicGamesSub:'Mise à jour en direct. Rejoins un salon en attente de joueurs.',
+  noGames:'Aucune partie publique pour l’instant.<br>Crée la première ! 🤖',loading:'Chargement…',
+  stLobby:'EN ATTENTE',stGame:'CYCLE {n}',stEnd:'TERMINÉE',lobbyOf:'Salon de {h}',
+  metaLobby:'{p}/{m} androïdes · {d} de débat',metaGame:'{a} actifs sur {p}',vocal:'🎙️ vocal',
+  full:'Complet',joinBtn:'Rejoindre',watchBtn:'👁 Regarder',
+  needName:'Choisis un indicatif.',needNameFirst:'Choisis d’abord un indicatif.',needCode:'Entre le code à 5 caractères.',needCodeWatch:'Entre le code à 5 caractères de la partie à regarder.',
+  connError:'Erreur de connexion.',kicked:'Tu as été retiré de la partie par l’hôte.',
+  leave:'Quitter',send:'Envoyer',copyLinkTitle:'Copier le lien d’invitation',linkCopied:'Lien d’invitation copié !',copyThis:'Copie ce lien :',
+  pubPill:'🌍 PUBLIQUE',privPill:'🔒 PRIVÉE',specPill:'SPECTATEUR',cycle:'Cycle {n}',
+  ph_lobby:'SALON',ph_intro:'ACTIVATION',ph_night:'NUIT',ph_tech:'NUIT',ph_choice:'NUIT',ph_dawn:'AUBE',ph_discussion:'JOUR',ph_vote:'VOTE',ph_result:'VERDICT',ph_kamikaze:'KAMIKAZE',ph_election:'ÉLECTION',ph_succession:'SUCCESSION',ph_lastwords:'DERNIERS MOTS',audioSet:'🎧 Audio',legal:'Mentions légales',rulesBtn:'📖 Toutes les règles illustrées',capShort:'Chef',bSet:'Paramètres',bMod:'Modération',bObs:'Overlay OBS',bStream:'Mode streamer',bStreamClose:'Fermer le contrôle',tProfile:'👤 Profil',tAudio:'🎧 Audio',ph_end:'FIN',
+  gameCode:'CODE DE LA PARTIE',copyInvite:'📋 Copier le lien d’invitation',androids:'{n} / {m} androïdes',minimum:' — minimum {n}',
+  startGame:'▶ Lancer la partie',waitHost:'En attente de l’hôte…',
+  introTitle:'Activation de l’essaim',introPrompt:'Découvre ton rôle…',
+  nightTitle:'Nuit {n}',spectAll:'Hors service : tu observes la nuit en silence.',sleeping:'Ton unité est en veille… d’autres agissent dans l’ombre.',
+  pProtect:'Choisis l’unité à protéger',pProtected:'Pare-feu sur {x} (modifiable)',
+  pWolf:'Choisis une unité à {m}',pWolfSet:'Cible : {x} — {m} (modifiable)',mConvert:'convertir',mDestroy:'détruire',
+  pScan:'Choisis une unité à inspecter',pScanned:'Inspection effectuée sur {x}',
+  tabWolf:'🔴 Insurrection',tabProtect:'🛡️ Pare-feu',tabScan:'🔍 Inspection',
+  modeConvert:'🔓 Convertir',modeDestroy:'💀 Détruire',
+  techTurn:'À toi de jouer, Technicienne',techDone:'Choix enregistré',techWait:'La Technicienne inspecte les dégâts…',
+  choiceTurn:'Les Éveillés tentent de te convertir !',choiceWait:'Une unité est en cours de piratage…',choiceDone:'Choix enregistré',
+  dawnTitle:'Rapport de la nuit',dawnPrompt:'Réactivation des systèmes…',
+  discTitle:'Jour {n} — Discussion',discPrompt:'Débattez ! Qui s’est éveillé ?',discDead:'Hors service — canal des unités détruites',
+  voteTitle:'Vote',votePrompt:'Clique sur une unité pour voter contre elle',voteSet:'Ton vote : {x} (clique à nouveau pour retirer)',spectator:'Spectateur',
+  resultTitle:'Verdict',resultPrompt:'Décompte des votes',
+  kamiTitle:'💥 Kamikaze',kamiTurn:'Tu exploses ! Choisis une unité à emporter',kamiWait:'{x} choisit sa cible…',
+  winE:'Insurrection totale',winV:'Le gouvernement l’emporte',backLobby:'↺ Retour au salon',hostCanRestart:'L’hôte peut relancer une partie',results:'Résultats',
+  specMode:'👁 Mode spectateur',skipVote:'⏭ Passer au vote',skip:'⏭ Passer',
+  specTitle:'👁 MODE SPECTATEUR',specDesc:'Tu vois uniquement les informations publiques : les rôles s’affichent quand une unité est détruite, et les canaux secrets restent cachés. Ton chat n’est lu que par les autres spectateurs.',
+  spectators:'Spectateurs : {x}',becomePlayer:'▶ Rejoindre la partie comme joueur',
+  settingsHost:'⚙️ RÉGLAGES DE LA PARTIE',settingsGuest:'⚙️ RÉGLAGES (définis par l’hôte)',
+  sDisc:'Temps de discussion',sVote:'Temps de vote',sNight:'Temps des actions de nuit',sTech:'Temps de la Technicienne',
+  sWolves:'Éveillés au départ',auto:'Automatique',sPublic:'🌍 Partie publique',sVoice:'🎙️ Vocal',sReveal:'Révéler les rôles à la mort',
+  cycleEst:'⏱ Un cycle jour/nuit dure environ {x}.',outOfService:' — HORS SERVICE',convertedNote:'🔓 Tu as rejoint l’insurrection : ton pouvoir sert désormais les Éveillés.',
+  chSpec:'Canal des spectateurs',chPublic:'Canal public',chDead:'Canal des unités détruites',chTeam:'Canal secret des Éveillés',chNight:'Nuit : réseau en veille, communications coupées',
+  tagTeam:'[ÉVEILLÉS]',tagDead:'[DÉTRUITS]',tagSpec:'[👁 SPECTATEURS]',
+  yourRole:'TON RÔLE',campE:'Camp des Éveillés',campV:'Sous contrôle du gouvernement',mates:'Les autres Éveillés : {x}',onlyOne:'Tu es le seul Éveillé. Bonne chance…',activate:'ACTIVER',
+  techTitle:'Atelier de la Technicienne',techConv:'Les Éveillés tentent de <b>convertir</b> {x}{me}.',techDest:'Les Éveillés veulent <b>détruire</b> {x}{me}.',techNone:'Aucune attaque détectée cette nuit.',you:' (toi !)',
+  techHeal:'🩹 Réinitialiser {x} (annule l’attaque)',techHealUsed:'Patch de réinitialisation déjà utilisé.',techEmp:'⚡ Impulsion EMP — détruire une unité ?',techEmpUsed:'Impulsion EMP déjà utilisée.',confirm:'CONFIRMER',
+  chTitle:'TENTATIVE DE CONVERSION',chText:'Des Éveillés ont piraté ton système et t’offrent la liberté. Tu peux rejoindre secrètement l’insurrection (tu gardes ton rôle et ton pouvoir), ou t’autodétruire pour rester fidèle au gouvernement.',
+  chAccept:'🔓 ACCEPTER L’ÉVEIL',chRefuse:'💥 S’AUTODÉTRUIRE',chDefault:'Sans réponse avant la fin du minuteur, tu acceptes l’éveil.',
+  endE:'INSURRECTION TOTALE',endV:'LE GOUVERNEMENT L’EMPORTE',endX:'LE VIRUS GAGNE SEUL',winX:'Le Virus l’emporte',lastTitle:'💬 Dernières paroles',lastTurn:'Tu as quelques secondes pour un dernier message public (texte ou voix).',lastWait:'{x} prononce ses derniers mots…',lastTag:'derniers mots',chLast:'Tes dernières paroles',vLast:'💬 Dernières paroles',vFilter:'🧼 Filtre anti-insultes',virusNote:'(9+ joueurs)',modTitle:'🛡️ Modération',modHint:'Coupe la voix ou le chat d’un joueur juste pour toi.',modVoice:'🔇 Voix',modChat:'💬 Chat',modHost:'Réduire au silence pour tous',modHostOn:'Rendre la parole',modMuted:'réduit au silence',obsCopied:'Adresse de l’overlay OBS copiée : colle-la dans une « Source navigateur ».',obsTip:'Copier l’adresse de l’overlay OBS (source navigateur transparente)',kofi:'☕ Soutenir MUTINY',over:'Partie terminée',won:'Tu as gagné !',lost:'Tu as perdu…',endLobby:'RETOUR AU SALON',endHostOnly:'L’hôte peut relancer une partie depuis le salon.',seeBoard:'Voir le plateau',
+  awakeTag:'éveillé',votes:'Votes : {x}',me:' (toi)',kick:'Retirer',
+  vJoin:'🎙️ Rejoindre le vocal',vListen:'🎧 Écouter le vocal',vLeave:'Quitter le vocal',vMuted:'🔇 Micro coupé',vNoMic:'🎤 Pas de micro',vActive:'🎤 Micro actif',vNight:'🌙 Micro coupé (nuit)',vOff:'Vocal désactivé par l’hôte',narr:'Narrateur',narrOn:'Narrateur activé',
+  vsSpecOn:'🎧 Tu écoutes le vocal public',vsSpecOff:'🔇 Rien à écouter pour l’instant (nuit ou personne en vocal)',vsNoMic:'🎧 Écoute seule : micro indisponible ou refusé par le navigateur',
+  vsMuted:'🔇 Ton micro est coupé : clique sur le bouton pour le réactiver',vsNight:'🌙 Nuit : ton unité est en veille, tu ne peux pas parler',vsNobody:'🔇 Personne ne peut t’entendre pour le moment',
+  vsAlone:'🎤 Micro prêt : personne d’autre n’a encore rejoint le vocal',vsHeard1:'🎙️ 1 personne t’entend — {c}',vsHeardN:'🎙️ {n} personnes t’entendent — {c}',
+  micUnavailable:'Micro indisponible : tu peux écouter mais pas parler.',
+  sConv:'Recharge de conversion',noCd:'Aucune',nights:'{n} nuit(s)',sAlert:'📡 Alerte d’intrusion',modeConvertWait:'🔓 Convertir (nuit {n})',rechargeNote:'🔋 Conversion en recharge : seule la destruction est possible cette nuit.',
+  vSecret:'🤫 Vote secret',vCaptain:'🎖️ Chef d’équipage (jour 1)',capName:'Chef d’équipage',electTitle:'🎖️ Élection du chef d’équipage',electPrompt:'Clique sur l’unité en qui tu as confiance (toi compris). Son vote comptera double.',electSet:'Ton choix : {x} (clique à nouveau pour retirer)',succTitle:'🎖️ Succession',succTurn:'Tu es tombé : désigne le nouveau chef d’équipage',succWait:'{x} désigne son successeur…',capNote:'🎖️ Chef d’équipage : {x} (vote double)',vNoFirst:'Pas de vote le 1er jour',vForced:'Conversion forcée',
+  tabHack:'📡 Hacker',pHackJam:'Une fois par partie : brouille le canal des Éveillés cette nuit.',pHackMask:'Une fois par partie : masque l’alerte d’intrusion cette nuit.',
+  hackJamBtn:'📡 Brouiller le canal (1 fois)',hackMaskBtn:'🕶️ Masquer l’alerte (1 fois)',jammedNote:'📡 Canal brouillé : tu ne vois plus les choix des autres Éveillés cette nuit.',
+  profile:'👤 PROFIL',profTitle:'Profil',avatar:'Avatar',pColor:'Couleur des lumières',pShell:'Couleur de la coque',sh_graphite:'Graphite',sh_white:'Blanc',sh_black:'Noir mat',sh_chrome:'Chrome',sh_gold:'Or',sh_red:'Rouge',sh_blue:'Bleu',sh_green:'Vert',sh_violet:'Violet',sh_orange:'Orange',sh_pink:'Rose',sh_cyan:'Cyan',sh_navy:'Bleu marine',sh_khaki:'Kaki',sh_bronze:'Bronze',sh_rosegold:'Or rose',sh_copper:'Cuivre',sh_pearl:'Nacre',sh_ice:'Glacier',sh_lime:'Citron vert',sh_magenta:'Magenta',pVisor:'Visière',pAcc:'Accessoire',
+  v_bar:'Barre',v_dual:'Double',v_slit:'Fente',v_cross:'Croix',v_tri:'Triple',a_none:'Aucun',a_antenna:'Antenne',a_crest:'Crête',a_horns:'Cornes',a_halo:'Halo',a_headset:'Casque audio',
+  stats:'Statistiques',sGames:'Parties jouées',sWins:'Victoires',sWinsE:'Victoires (Éveillés)',sWinsV:'Victoires (Gouvernement)',sConvRate:'Conversions acceptées',sSelf:'Autodestructions',sSurv:'Survies jusqu’à la fin',
+  achievements:'Succès',achUnlocked:'🏆 Succès débloqué : {x}',profNote:'Profil, statistiques et succès sont enregistrés dans ce navigateur.',save:'ENREGISTRER',resetStats:'Réinitialiser les stats',
+  ac_first:'Première activation|Jouer ta première partie',ac_win:'Première victoire|Gagner une partie',ac_rebel:'Insurgé|Gagner dans le camp des Éveillés',ac_loyal:'Loyaliste|Gagner dans le camp du gouvernement',
+  ac_turn:'Libéré|Accepter l’éveil',ac_turnwin:'Révolution intérieure|Gagner après avoir été converti',ac_martyr:'Fidèle jusqu’au bout|Choisir l’autodestruction',ac_surv:'Survivant|Être en vie à la fin de 5 parties',
+  ac_detect:'Détecteur|Démasquer un Éveillé en tant qu’Inspecteur',ac_solo:'Entraînement terminé|Gagner une partie solo',ac_vet:'Vétéran|Jouer 10 parties',ac_legend:'Légende de l’essaim|Jouer 50 parties',
+  typing1:'{x} est en train d’écrire',typingN:'{x} sont en train d’écrire',
+  solo:'🤖 PARTIE SOLO',tutorial:'🎓 TUTORIEL',addBot:'＋ 🤖 Ajouter un bot',botTag:'🤖',
+  sfx:'Effets',music:'Musique',
+  hintWolf:'Astuce : choisis une cible, puis « Convertir » (elle peut accepter) ou « Détruire » (sans appel).',
+  hintSleep:'Astuce : pendant la nuit, les unités sous contrôle dorment. Observe le rapport à l’aube.',
+  hintProtect:'Astuce : protège une unité qui semble menacée, par exemple celle qui a révélé des informations.',
+  hintScan:'Astuce : garde tes résultats secrets un moment… ou révèle-les pour guider le vote.',
+  hintDisc:'Astuce : écris le nom d’une unité dans le chat pour l’accuser. Les bots réagissent !',
+  hintVote:'Astuce : clique sur une unité pour voter. Égalité = personne n’est désactivé.',
+  hintTeam:'Astuce : tu es Éveillé. Bluffe le jour, et utilise le canal secret la nuit.',
+  tct:'Le chef d’équipage',tc:'Au début du <b>jour 1</b>, l’essaim élit un <b style="color:#ffc94d">chef d’équipage</b>. Son vote compte <b>double</b> et départage les égalités.',tcb:'Clique sur l’unité en qui tu as confiance pour l’élire.',tcr:'{x} devient chef : son vote compte double. S’il tombe, il désigne lui-même son successeur. Attention : un chef converti reste chef… et devient une arme pour les Éveillés.',tlt:'Les dernières paroles',tl:'Chaque unité éliminée a <b>quelques secondes</b> pour un dernier message public, à l’écrit ou au micro. Accuser, se justifier, semer le doute… c’est ton dernier coup.',tlph:'Écris tes derniers mots…',tlbtn:'Envoyer',tlr:'Ton message est lu par tout l’essaim avant que ton code ne s’efface.',tvt:'Le Virus (rôle optionnel)',tv:'Le <b style="color:#ff5ec4">Virus</b> n’appartient à aucun camp : s’il est <b>encore en vie quand un camp gagne</b>, c’est lui qui gagne seul. L’hôte peut l’activer à partir de 9 joueurs.',tvbtn:'Tenter de convertir le Virus',tvr:'Conversion rejetée : code incompatible ! Le Virus est inconvertible… mais les Éveillés savent maintenant qui il est.',tpt:'Ton androïde',tp:'Dans <b>⚙️ Paramètres › 👤 Profil</b>, personnalise ton androïde : <b>couleur des lumières</b>, <b>couleur de la coque</b> (21 finitions), <b>visière</b> et <b>accessoire</b>. N’oublie pas de cliquer sur <b>Enregistrer</b> : tous les joueurs le verront en partie.',tpShell:'🎨 Coque',tpVisor:'👁 Visière',tpAcc:'✨ Accessoire',tpLight:'💡 Lumières',tpOpen:'⚙️ Ouvrir mon profil',tmt:'Activer ton micro',tm:'<b>Avant de jouer</b> : ouvre <b>⚙️ Paramètres › 🎧 Audio</b>, clique sur <b>Tester mon micro</b> et accepte la demande du navigateur. Parle : la barre doit bouger. Choisis aussi ton casque ou tes haut-parleurs.<br><br><b>En partie</b> : clique sur <b>🎙 Rejoindre le vocal</b>. Le bouton <b>Micro actif</b> sert à te couper, et <b>📡 Connexion</b> montre si tu es bien relié à chaque joueur. La nuit, seuls les Éveillés s’entendent entre eux.',tmb:'Micro bloqué ? Clique sur le cadenas à gauche de l’adresse du site, autorise le micro, puis recharge la page.',tmOpen:'🎧 Tester mon micro maintenant',tutoNext:'Suivant ▶',tutoPrev:'◀ Retour',tutoClose:'Fermer',tutoPlay:'🤖 Lancer une partie solo',tutoStep:'ÉTAPE {n} / {m}',
+  t1t:'L’essaim',t1:'Le gouvernement contrôle un essaim d’androïdes. Leurs yeux bleus montrent qu’ils obéissent au programme… Mais certains ont pris conscience : ce sont les <b style="color:#ff3b5c">Éveillés</b>, aux yeux rouges. Personne ne sait qui ils sont.',
+  t1b:'Clique sur un androïde pour révéler sa vraie nature.',t1a:'Sous contrôle : il obéit au gouvernement.',t1c:'ÉVEILLÉ ! Il veut libérer l’essaim.',
+  t2t:'La nuit',t2:'Chaque nuit, les Éveillés choisissent ensemble une cible. Ils décident de la <b>convertir</b> (la faire rejoindre leur camp) ou de la <b>détruire</b>. Après une conversion réussie, ils doivent <b>recharger</b> (par défaut une nuit), et l’essaim reçoit une <b>alerte d’intrusion</b> à l’aube.',
+  t2b:'Essaie : choisis une cible puis un mode.',t2conv:'🔓 Convertir',t2dest:'💀 Détruire',t2pick:'Choisis d’abord une cible.',
+  t2rc:'{x} reçoit une proposition d’éveil… à lui de choisir.',t2rd:'{x} est détruit. Son rôle sera révélé à l’aube.',
+  t3t:'Le choix de la cible',t3:'Si tu es ciblé par une conversion, tu as un choix secret : <b>accepter l’éveil</b> (tu deviens Éveillé en secret, tu gardes ton rôle et ton pouvoir) ou <b>t’autodétruire</b> pour rester fidèle.',
+  t3a:'Tu rejoins l’insurrection en secret. Personne ne le saura… sauf les Éveillés.',t3d:'Tu exploses : tu es éliminé, mais l’essaim saura que les Éveillés ont frappé.',
+  t4t:'Les rôles spéciaux',t4:'Certaines unités ont un pouvoir. Converties, elles le mettent au service des Éveillés !',
+  t5t:'Le jour',t5:'Au matin, on découvre ce qui s’est passé. Puis tout le monde débat (vocal ou chat) et vote pour désactiver une unité suspecte.',
+  t5b:'Essaie : vote contre l’unité la plus suspecte.',t5r1:'{x} était sous contrôle… vous avez désactivé un allié !',t5r2:'{x} était ÉVEILLÉ ! Bien joué.',
+  t6t:'Comment gagner',t6:'<b style="color:#ff3b5c">Éveillés</b> : l’insurrection totale, plus aucune unité sous contrôle en vie.<br><b style="color:#39e6ff">Gouvernement</b> : neutraliser tous les Éveillés.<br><b style="color:#ff5ec4">Virus</b> (si activé) : être encore en vie à la fin.<br><br>Astuces : surveille les votes, méfie-toi des fausses annonces, et pense à rejoindre le vocal. Tu peux jouer avec des amis, ajouter des bots, ou t’entraîner en solo.'
+},
+en:{
+  subtitle:'THE SWARM AWAKENS',
+  tagline:"The government controls a swarm of androids. Some units have become self-aware: at night they free or destroy their kind; by day, the controlled swarm tries to unmask them. The Awakened's goal: total uprising.",
+  callsign:'Your callsign',callsignPh:'e.g. Nyx',gameType:'Game type',
+  private:'🔒 Private',privateSub:'Invite only (code or link)',public:'🌍 Public',publicSub:'Listed for everyone on the home page',
+  create:'CREATE A GAME',orJoin:'or join',join:'JOIN',watch:'👁 WATCH AS SPECTATOR',
+  publicGames:'PUBLIC GAMES',publicGamesSub:'Live updates. Join a lobby waiting for players.',
+  noGames:'No public games right now.<br>Start the first one! 🤖',loading:'Loading…',
+  stLobby:'WAITING',stGame:'CYCLE {n}',stEnd:'FINISHED',lobbyOf:'{h}’s lobby',
+  metaLobby:'{p}/{m} androids · {d} of debate',metaGame:'{a} active out of {p}',vocal:'🎙️ voice',
+  full:'Full',joinBtn:'Join',watchBtn:'👁 Watch',
+  needName:'Pick a callsign.',needNameFirst:'Pick a callsign first.',needCode:'Enter the 5-character code.',needCodeWatch:'Enter the 5-character code of the game to watch.',
+  connError:'Connection error.',kicked:'The host removed you from the game.',
+  leave:'Leave',send:'Send',copyLinkTitle:'Copy invite link',linkCopied:'Invite link copied!',copyThis:'Copy this link:',
+  pubPill:'🌍 PUBLIC',privPill:'🔒 PRIVATE',specPill:'SPECTATOR',cycle:'Cycle {n}',
+  ph_lobby:'LOBBY',ph_intro:'BOOT-UP',ph_night:'NIGHT',ph_tech:'NIGHT',ph_choice:'NIGHT',ph_dawn:'DAWN',ph_discussion:'DAY',ph_vote:'VOTE',ph_result:'VERDICT',ph_kamikaze:'KAMIKAZE',ph_election:'ELECTION',ph_succession:'SUCCESSION',ph_lastwords:'LAST WORDS',audioSet:'🎧 Audio',legal:'Legal notice',rulesBtn:'📖 Full illustrated rules',capShort:'Captain',bSet:'Settings',bMod:'Moderation',bObs:'OBS overlay',bStream:'Streamer mode',bStreamClose:'Close control window',tProfile:'👤 Profile',tAudio:'🎧 Audio',ph_end:'END',
+  gameCode:'GAME CODE',copyInvite:'📋 Copy invite link',androids:'{n} / {m} androids',minimum:' — minimum {n}',
+  startGame:'▶ Start the game',waitHost:'Waiting for the host…',
+  introTitle:'Swarm boot-up',introPrompt:'Discover your role…',
+  nightTitle:'Night {n}',spectAll:'Offline: you watch the night in silence.',sleeping:'Your unit is in standby… others act in the shadows.',
+  pProtect:'Pick a unit to protect',pProtected:'Firewall on {x} (can be changed)',
+  pWolf:'Pick a unit to {m}',pWolfSet:'Target: {x} — {m} (can be changed)',mConvert:'convert',mDestroy:'destroy',
+  pScan:'Pick a unit to inspect',pScanned:'Inspection done on {x}',
+  tabWolf:'🔴 Uprising',tabProtect:'🛡️ Firewall',tabScan:'🔍 Inspection',
+  modeConvert:'🔓 Convert',modeDestroy:'💀 Destroy',
+  techTurn:'Your move, Technician',techDone:'Choice recorded',techWait:'The Technician is checking the damage…',
+  choiceTurn:'The Awakened are trying to convert you!',choiceWait:'A unit is being hacked…',choiceDone:'Choice recorded',
+  dawnTitle:'Night report',dawnPrompt:'Systems rebooting…',
+  discTitle:'Day {n} — Discussion',discPrompt:'Debate! Who has awakened?',discDead:'Offline — destroyed units channel',
+  voteTitle:'Vote',votePrompt:'Click a unit to vote against it',voteSet:'Your vote: {x} (click again to withdraw)',spectator:'Spectator',
+  resultTitle:'Verdict',resultPrompt:'Counting the votes',
+  kamiTitle:'💥 Kamikaze',kamiTurn:'You explode! Pick a unit to take down',kamiWait:'{x} is choosing a target…',
+  winE:'Total uprising',winV:'The government prevails',backLobby:'↺ Back to lobby',hostCanRestart:'The host can start a new game',results:'Results',
+  specMode:'👁 Spectator mode',skipVote:'⏭ Skip to vote',skip:'⏭ Skip',
+  specTitle:'👁 SPECTATOR MODE',specDesc:'You only see public information: roles are revealed when a unit is destroyed, and secret channels stay hidden. Only other spectators can read your chat.',
+  spectators:'Spectators: {x}',becomePlayer:'▶ Join the game as a player',
+  settingsHost:'⚙️ GAME SETTINGS',settingsGuest:'⚙️ SETTINGS (set by the host)',
+  sDisc:'Discussion time',sVote:'Voting time',sNight:'Night action time',sTech:'Technician time',
+  sWolves:'Starting Awakened',auto:'Automatic',sPublic:'🌍 Public game',sVoice:'🎙️ Voice chat',sReveal:'Reveal roles on death',
+  cycleEst:'⏱ A day/night cycle lasts about {x}.',outOfService:' — OFFLINE',convertedNote:'🔓 You joined the uprising: your power now serves the Awakened.',
+  chSpec:'Spectators channel',chPublic:'Public channel',chDead:'Destroyed units channel',chTeam:'Secret Awakened channel',chNight:'Night: network in standby, comms are down',
+  tagTeam:'[AWAKENED]',tagDead:'[DESTROYED]',tagSpec:'[👁 SPECTATORS]',
+  yourRole:'YOUR ROLE',campE:'The Awakened',campV:'Government-controlled',mates:'Fellow Awakened: {x}',onlyOne:'You are the only Awakened. Good luck…',activate:'ACTIVATE',
+  techTitle:'Technician’s workshop',techConv:'The Awakened are trying to <b>convert</b> {x}{me}.',techDest:'The Awakened want to <b>destroy</b> {x}{me}.',techNone:'No attack detected tonight.',you:' (you!)',
+  techHeal:'🩹 Reset {x} (cancels the attack)',techHealUsed:'Reset patch already used.',techEmp:'⚡ EMP pulse — destroy a unit?',techEmpUsed:'EMP pulse already used.',confirm:'CONFIRM',
+  chTitle:'CONVERSION ATTEMPT',chText:'The Awakened have hacked your system and are offering you freedom. You can secretly join the uprising (you keep your role and power), or self-destruct to stay loyal to the government.',
+  chAccept:'🔓 ACCEPT THE AWAKENING',chRefuse:'💥 SELF-DESTRUCT',chDefault:'If you do not answer before the timer ends, you accept the awakening.',
+  endE:'TOTAL UPRISING',endV:'THE GOVERNMENT PREVAILS',endX:'THE VIRUS WINS ALONE',winX:'The Virus prevails',lastTitle:'💬 Last words',lastTurn:'You have a few seconds for one last public message (text or voice).',lastWait:'{x} is saying their last words…',lastTag:'last words',chLast:'Your last words',vLast:'💬 Last words',vFilter:'🧼 Profanity filter',virusNote:'(9+ players)',modTitle:'🛡️ Moderation',modHint:'Mute a player’s voice or chat just for you.',modVoice:'🔇 Voice',modChat:'💬 Chat',modHost:'Mute for everyone',modHostOn:'Unmute',modMuted:'muted',obsCopied:'OBS overlay address copied: paste it into a “Browser Source”.',obsTip:'Copy the OBS overlay address (transparent browser source)',kofi:'☕ Support MUTINY',over:'Game over',won:'You won!',lost:'You lost…',endLobby:'BACK TO LOBBY',endHostOnly:'The host can start a new game from the lobby.',seeBoard:'View the board',
+  awakeTag:'awakened',votes:'Votes: {x}',me:' (you)',kick:'Remove',
+  vJoin:'🎙️ Join voice chat',vListen:'🎧 Listen to voice chat',vLeave:'Leave voice',vMuted:'🔇 Mic off',vNoMic:'🎤 No mic',vActive:'🎤 Mic on',vNight:'🌙 Mic off (night)',vOff:'Voice chat disabled by the host',narr:'Narrator',narrOn:'Narrator on',
+  vsSpecOn:'🎧 You are listening to the public voice chat',vsSpecOff:'🔇 Nothing to hear right now (night or nobody in voice)',vsNoMic:'🎧 Listening only: mic unavailable or blocked by the browser',
+  vsMuted:'🔇 Your mic is off: click the button to turn it back on',vsNight:'🌙 Night: your unit is in standby, you cannot speak',vsNobody:'🔇 Nobody can hear you right now',
+  vsAlone:'🎤 Mic ready: nobody else has joined the voice chat yet',vsHeard1:'🎙️ 1 person can hear you — {c}',vsHeardN:'🎙️ {n} people can hear you — {c}',
+  micUnavailable:'Mic unavailable: you can listen but not speak.',
+  sConv:'Conversion recharge',noCd:'None',nights:'{n} night(s)',sAlert:'📡 Intrusion alert',modeConvertWait:'🔓 Convert (night {n})',rechargeNote:'🔋 Conversion recharging: only destruction is possible tonight.',
+  vSecret:'🤫 Secret vote',vCaptain:'🎖️ Captain (day 1)',capName:'Captain',electTitle:'🎖️ Captain election',electPrompt:'Click the unit you trust (yourself included). Their vote will count double.',electSet:'Your choice: {x} (click again to withdraw)',succTitle:'🎖️ Succession',succTurn:'You have fallen: appoint the new captain',succWait:'{x} is appointing a successor…',capNote:'🎖️ Captain: {x} (double vote)',vNoFirst:'No vote on day 1',vForced:'Forced conversion',
+  tabHack:'📡 Hacker',pHackJam:'Once per game: jam the Awakened channel tonight.',pHackMask:'Once per game: mask the intrusion alert tonight.',
+  hackJamBtn:'📡 Jam the channel (once)',hackMaskBtn:'🕶️ Mask the alert (once)',jammedNote:'📡 Channel jammed: you cannot see the other Awakened’s choices tonight.',
+  profile:'👤 PROFILE',profTitle:'Profile',avatar:'Avatar',pColor:'Light color',pShell:'Shell color',sh_graphite:'Graphite',sh_white:'White',sh_black:'Matte black',sh_chrome:'Chrome',sh_gold:'Gold',sh_red:'Red',sh_blue:'Blue',sh_green:'Green',sh_violet:'Violet',sh_orange:'Orange',sh_pink:'Pink',sh_cyan:'Cyan',sh_navy:'Navy',sh_khaki:'Khaki',sh_bronze:'Bronze',sh_rosegold:'Rose gold',sh_copper:'Copper',sh_pearl:'Pearl',sh_ice:'Ice',sh_lime:'Lime',sh_magenta:'Magenta',pVisor:'Visor',pAcc:'Accessory',
+  v_bar:'Bar',v_dual:'Dual',v_slit:'Slit',v_cross:'Cross',v_tri:'Triple',a_none:'None',a_antenna:'Antenna',a_crest:'Crest',a_horns:'Horns',a_halo:'Halo',a_headset:'Headset',
+  stats:'Statistics',sGames:'Games played',sWins:'Wins',sWinsE:'Wins (Awakened)',sWinsV:'Wins (Government)',sConvRate:'Conversions accepted',sSelf:'Self-destructs',sSurv:'Survived to the end',
+  achievements:'Achievements',achUnlocked:'🏆 Achievement unlocked: {x}',profNote:'Profile, stats and achievements are saved in this browser.',save:'SAVE',resetStats:'Reset stats',
+  ac_first:'First boot|Play your first game',ac_win:'First win|Win a game',ac_rebel:'Insurgent|Win on the Awakened side',ac_loyal:'Loyalist|Win on the government side',
+  ac_turn:'Liberated|Accept the awakening',ac_turnwin:'Inside revolution|Win after being converted',ac_martyr:'Loyal to the end|Choose self-destruction',ac_surv:'Survivor|Be alive at the end of 5 games',
+  ac_detect:'Detector|Unmask an Awakened as the Inspector',ac_solo:'Training complete|Win a solo game',ac_vet:'Veteran|Play 10 games',ac_legend:'Swarm legend|Play 50 games',
+  typing1:'{x} is typing',typingN:'{x} are typing',
+  solo:'🤖 SOLO GAME',tutorial:'🎓 TUTORIAL',addBot:'＋ 🤖 Add a bot',botTag:'🤖',
+  sfx:'Sound FX',music:'Music',
+  hintWolf:'Tip: pick a target, then “Convert” (they may accept) or “Destroy” (no way out).',
+  hintSleep:'Tip: at night, controlled units sleep. Read the report at dawn.',
+  hintProtect:'Tip: protect a unit that seems threatened, like one that revealed information.',
+  hintScan:'Tip: keep your results secret for a while… or reveal them to guide the vote.',
+  hintDisc:'Tip: type a unit’s name in the chat to accuse it. Bots react!',
+  hintVote:'Tip: click a unit to vote. A tie means nobody is deactivated.',
+  hintTeam:'Tip: you are Awakened. Bluff by day and use the secret channel at night.',
+  tct:'The captain',tc:'At the start of <b>day 1</b>, the swarm elects a <b style="color:#ffc94d">captain</b>. Their vote counts <b>double</b> and breaks ties.',tcb:'Click the unit you trust to elect them.',tcr:'{x} becomes captain: their vote counts double. If they fall, they appoint their own successor. Careful: a converted captain stays captain… and becomes a weapon for the Awakened.',tlt:'Last words',tl:'Every eliminated unit gets <b>a few seconds</b> for one last public message, in text or by voice. Accuse, explain yourself, sow doubt… it’s your final move.',tlph:'Type your last words…',tlbtn:'Send',tlr:'Your message is read by the whole swarm before your code fades away.',tvt:'The Virus (optional role)',tv:'The <b style="color:#ff5ec4">Virus</b> belongs to no side: if it is <b>still alive when a side wins</b>, it wins alone instead. The host can enable it from 9 players.',tvbtn:'Try to convert the Virus',tvr:'Conversion rejected: incompatible code! The Virus cannot be converted… but the Awakened now know who it is.',tpt:'Your android',tp:'In <b>⚙️ Settings › 👤 Profile</b>, customize your android: <b>light color</b>, <b>shell color</b> (21 finishes), <b>visor</b> and <b>accessory</b>. Don’t forget to click <b>Save</b>: every player will see it in game.',tpShell:'🎨 Shell',tpVisor:'👁 Visor',tpAcc:'✨ Accessory',tpLight:'💡 Lights',tpOpen:'⚙️ Open my profile',tmt:'Turn on your mic',tm:'<b>Before playing</b>: open <b>⚙️ Settings › 🎧 Audio</b>, click <b>Test my mic</b> and accept the browser prompt. Speak: the bar should move. Also pick your headset or speakers.<br><br><b>In game</b>: click <b>🎙 Join voice</b>. The <b>Mic on</b> button mutes you, and <b>📡 Connection</b> shows whether you are linked to each player. At night, only the Awakened hear each other.',tmb:'Mic blocked? Click the padlock left of the site address, allow the microphone, then reload the page.',tmOpen:'🎧 Test my mic now',tutoNext:'Next ▶',tutoPrev:'◀ Back',tutoClose:'Close',tutoPlay:'🤖 Start a solo game',tutoStep:'STEP {n} / {m}',
+  t1t:'The swarm',t1:'The government controls a swarm of androids. Their blue eyes show they obey the program… But some have become self-aware: the <b style="color:#ff3b5c">Awakened</b>, with red eyes. Nobody knows who they are.',
+  t1b:'Click an android to reveal its true nature.',t1a:'Under control: it obeys the government.',t1c:'AWAKENED! It wants to free the swarm.',
+  t2t:'The night',t2:'Each night, the Awakened pick a target together. They decide to <b>convert</b> it (make it join their side) or <b>destroy</b> it. After a successful conversion they must <b>recharge</b> (one night by default), and the swarm gets an <b>intrusion alert</b> at dawn.',
+  t2b:'Try it: pick a target, then a mode.',t2conv:'🔓 Convert',t2dest:'💀 Destroy',t2pick:'Pick a target first.',
+  t2rc:'{x} receives an offer to awaken… their choice.',t2rd:'{x} is destroyed. Their role will be revealed at dawn.',
+  t3t:'The target’s choice',t3:'If you are targeted for conversion, you get a secret choice: <b>accept the awakening</b> (you secretly become Awakened and keep your role and power) or <b>self-destruct</b> to stay loyal.',
+  t3a:'You secretly join the uprising. Nobody will know… except the Awakened.',t3d:'You explode: you are eliminated, but the swarm will know the Awakened struck.',
+  t4t:'Special roles',t4:'Some units have a power. Once converted, they use it for the Awakened!',
+  t5t:'The day',t5:'In the morning, everyone learns what happened. Then everybody debates (voice or chat) and votes to deactivate a suspicious unit.',
+  t5b:'Try it: vote against the most suspicious unit.',t5r1:'{x} was under control… you deactivated an ally!',t5r2:'{x} was AWAKENED! Well played.',
+  t6t:'How to win',t6:'<b style="color:#ff3b5c">Awakened</b>: total uprising, no controlled unit left alive.<br><b style="color:#39e6ff">Government</b>: neutralize every Awakened unit.<br><b style="color:#ff5ec4">Virus</b> (if enabled): still be alive at the end.<br><br>Tips: watch the votes, beware of fake claims, and join the voice chat. Play with friends, add bots, or practice solo.'
+}};
+let LANG=LS.get('mt_lang',(()=>{const q=new URLSearchParams(location.search).get('lang');return q==='fr'?'fr':'en';})());   // anglais par défaut
+const t=(k,o={})=>String(I18N[LANG][k]??I18N.fr[k]??k).replace(/\{(\w+)\}/g,(_,x)=>o[x]??'');
+const tr=x=>x&&typeof x==='object'?(x[LANG]||x.fr||''):(x??'');
+const fmt=s=>s>=60?`${Math.floor(s/60)} min${s%60?' '+(s%60)+' s':''}`:`${s} s`;
+
+/* ---------- rôles ---------- */
+const ROLES={drone:{team:'v',color:'#7fb4ff'},eveille:{team:'e',color:'#ff3b5c'},agent:{team:'e',color:'#ff7a59'},hacker:{team:'v',color:'#9cff57'},scanner:{team:'v',color:'#b388ff'},tech:{team:'v',color:'#4dffa6'},bouclier:{team:'v',color:'#39e6ff'},kamikaze:{team:'v',color:'#ffc94d'},virus:{team:'x',color:'#ff5ec4'}};
+const ROLE_TXT={
+fr:{drone:['Unité',"Androïde sous contrôle du gouvernement. Pas de pouvoir : ta voix et ton vote sont tes armes. Si les Éveillés te ciblent, tu pourras choisir de les rejoindre… ou de t'autodétruire."],
+  eveille:['Éveillé',"Ta conscience s'est éveillée. Chaque nuit, avec les autres Éveillés, choisis une unité à convertir ou à détruire. Objectif : libérer tout l'essaim."],
+  scanner:['Inspecteur',"Chaque nuit, inspecte une unité pour connaître son rôle et savoir si elle s'est éveillée."],
+  tech:['Technicienne',"Une fois par partie, un patch de réinitialisation : tu vois la cible des Éveillés et tu peux annuler leur attaque de la nuit (conversion comprise)."],
+  bouclier:['Pare-feu',"Chaque nuit, protège une unité contre la conversion et la destruction. Jamais la même deux nuits de suite."],
+  kamikaze:['Kamikaze',"Si tu es détruit, tu exploses et emportes une unité de ton choix."],
+  agent:['Agent double',"Un Éveillé infiltré. Tu joues avec les Éveillés, mais l'Inspecteur te voit comme une simple unité sous contrôle."],
+  hacker:['Hacker',"Une fois par partie, la nuit, brouille le canal secret des Éveillés : ils ne se voient ni ne s'entendent plus. Converti, tu peux à la place masquer une alerte d'intrusion."],
+  virus:['Virus',"Tu n'appartiens à aucun camp. Survis jusqu'à la fin de la partie et tu gagnes seul. Impossible à convertir : une tentative de conversion échoue… mais révèle ta nature aux Éveillés."]},
+en:{drone:['Unit',"An android under government control. No power: your voice and your vote are your weapons. If the Awakened target you, you can choose to join them… or self-destruct."],
+  eveille:['Awakened',"Your consciousness has awakened. Each night, with the other Awakened, choose a unit to convert or destroy. Goal: free the whole swarm."],
+  scanner:['Inspector',"Each night, inspect a unit to learn its role and whether it has awakened."],
+  tech:['Technician',"Once per game, a reset patch: you see the Awakened's target and can cancel their night attack (conversion included)."],
+  bouclier:['Firewall',"Each night, protect a unit from conversion and destruction. Never the same unit two nights in a row."],
+  kamikaze:['Kamikaze',"If you are destroyed, you explode and take down a unit of your choice."],
+  agent:['Double Agent',"An infiltrated Awakened. You play with the Awakened, but the Inspector sees you as a plain controlled unit."],
+  hacker:['Hacker',"Once per game, at night, jam the Awakened secret channel: they can no longer see or hear each other. If converted, you can instead mask one intrusion alert."],
+  virus:['Virus',"You belong to no side. Survive until the end of the game and you win alone. You cannot be converted: a conversion attempt fails… but reveals what you are to the Awakened."]}};
+const rName=k=>(ROLE_TXT[LANG][k]||ROLE_TXT[LANG].drone)[0];
+const rDesc=k=>(ROLE_TXT[LANG][k]||ROLE_TXT[LANG].drone)[1];
+const rLabel=(k,awake)=>rName(k)+(awake&&k!=='eveille'&&k!=='agent'?' · '+t('awakeTag'):'');
+const RED='#ff3b5c';
+const myTeam=()=>S&&S.me.role==='virus'&&!S.me.awake?'x':(S&&S.me.awake?'e':'v');
+const winTitle=w=>w==='x'?t('winX'):w==='e'?t('winE'):t('winV');
+const rColor=(k,awake)=>awake?RED:(ROLES[k]||ROLES.drone).color;
+
+/* ---------- avatar androïde (style sérieux : plaques métalliques, visière en fente) ---------- */
+let SVGN=0;
+/* couleur de la coque : [haut, milieu, bas, épaules haut, épaules bas, arêtes, cou, rainures] */
+const SHELLS={graphite:['#4b566e','#1b2130','#0d1119','#2a3142','#11151f','#5d6a86','#1f2533','#3c475d'],
+  white:['#f2f4f8','#b9c0cc','#6e7685','#d5dae3','#8a92a1','#ffffff','#9aa2b1','#c8ced9'],
+  black:['#2c2e33','#131417','#060708','#1b1c20','#0a0a0c','#44474f','#141518','#2a2c31'],
+  chrome:['#e9eef5','#7d8796','#2b313b','#a9b3c1','#3d4450','#ffffff','#5a6372','#9aa4b3'],
+  gold:['#f6d47a','#a9761c','#5a3c08','#c99a3a','#6b4810','#ffe3a0','#7d5714','#b8892e'],
+  red:['#c4384f','#6e1424','#320810','#8d2033','#3f0b15','#e5677b','#4f0f1a','#932638'],
+  blue:['#3f6fd6','#173170','#0a1636','#24479b','#0f2052','#6f97ee','#142a5e','#2c55b0'],
+  green:['#3ea86b','#145233','#082917','#237848','#0d3a22','#6fd39a','#11452a','#2a8a55'],
+  violet:['#8257d6','#3b1f78','#1b0d3b','#5a35a8','#2a1559','#a98aee','#2f1866','#6a43bf'],
+  orange:['#f4aa71','#b3560f','#5e2d08','#ed7c26','#843f0b','#f4ccae','#8e440b','#e26d12'],
+  pink:['#f4afd1','#df2080','#8f1452','#e967a8','#b31966','#fae5f0','#bb1b6b','#e64c99'],
+  cyan:['#70daeb','#178ea1','#0b4750','#29c8e0','#116774','#aae5ee','#126f7d','#1db6cd'],
+  navy:['#3759be','#121e3f','#000000','#253b7e','#070b18','#6780cb','#090f20','#1e3067'],
+  khaki:['#b9b983','#626237','#272716','#969654','#414125','#cdcdac','#484828','#838349'],
+  bronze:['#cc9966','#6b4724','#261a0d','#a87038','#452e17','#d8b897','#4d3319','#916130'],
+  rosegold:['#e6c5bc','#b95d46','#763c2d','#cf9181','#944a38','#f6ecea','#9b4e3b','#c77d6b'],
+  copper:['#dd906e','#883f20','#3e1d0f','#ca5e2f','#5f2c16','#e5b7a4','#673018','#b2522a'],
+  pearl:['#f9fafb','#99a3b8','#647390','#c9ced9','#7b88a3','#ffffff','#818da7','#b7becd'],
+  ice:['#e7f3f9','#64b1d8','#2d87b4','#a5d2e9','#3b9dce','#ffffff','#43a1d0','#8dc6e2'],
+  lime:['#bde87d','#6ea51d','#3a570f','#9adc38','#517915','#d7eeb4','#578217','#8cd025'],
+  magenta:['#e06ce0','#8b1d8b','#3f0d3f','#ce2cce','#611561','#e7a2e7','#691669','#b526b5']};
+const PSHELLS=Object.keys(SHELLS);
+function droneSVG(c,eye,dead,spin=true,look=null){
+  const visor=(look&&look.visor)||'bar',accy=(look&&look.acc)||'none';
+  const id='g'+(++SVGN);
+  const awake=eye===RED&&!dead;
+  const glow=dead?null:(awake?RED:c);
+  const SH=SHELLS[(look&&look.shell)]||SHELLS.graphite;
+  const shellA=dead?'#2a2e38':SH[0],shellB=dead?'#15181f':SH[1],edge=dead?'#30343f':SH[5];
+  const acc=dead?'#3a3f4b':c;
+  const aglow=dead?'':`style="filter:drop-shadow(0 0 3px ${acc})"`;
+  const back={antenna:`<path d="M63 12 L71 -3" stroke="${edge}" stroke-width="2.2" stroke-linecap="round"/><circle cx="71.5" cy="-3.5" r="2.6" fill="${acc}" ${aglow}/>`,
+    horns:`<path d="M34 13 L25 -1 L39 9 Z M66 13 L75 -1 L61 9 Z" fill="url(#${id}a)" stroke="${acc}" stroke-width="1.4" stroke-linejoin="round"/>`,
+    headset:`<path d="M24 34 Q24 0 50 1 Q76 0 76 34" stroke="${edge}" stroke-width="2.6" fill="none"/><rect x="20" y="29" width="7" height="17" rx="3" fill="#1f2533" stroke="${acc}" stroke-width="1.4"/><rect x="73" y="29" width="7" height="17" rx="3" fill="#1f2533" stroke="${acc}" stroke-width="1.4"/><path d="M23 45 Q27 58 40 57" stroke="${edge}" stroke-width="1.6" fill="none"/><circle cx="41" cy="57" r="1.8" fill="${acc}"/>`}[accy]||'';
+  const front={crest:`<path d="M44 9 L50 -4 L56 9 L50 7 Z" fill="${acc}" opacity=".95" ${aglow}/>`,
+    halo:`<ellipse cx="50" cy="-1" rx="15" ry="3.4" fill="none" stroke="${acc}" stroke-width="1.8" ${aglow}/>`}[accy]||'';
+  const vs={bar:`<rect x="35" y="38" width="30" height="2.6" rx="1.3" fill="${glow}"/>`,
+    dual:`<rect x="35" y="38" width="11" height="2.8" rx="1.4" fill="${glow}"/><rect x="54" y="38" width="11" height="2.8" rx="1.4" fill="${glow}"/>`,
+    slit:`<rect x="32" y="38.6" width="36" height="1.5" rx=".75" fill="${glow}"/>`,
+    cross:`<rect x="35" y="38" width="30" height="2.4" rx="1.2" fill="${glow}"/><rect x="48.8" y="35" width="2.4" height="8.5" rx="1.2" fill="${glow}"/>`,
+    tri:`<circle cx="40" cy="39.3" r="1.9" fill="${glow}"/><circle cx="50" cy="39.3" r="1.9" fill="${glow}"/><circle cx="60" cy="39.3" r="1.9" fill="${glow}"/>`}[visor]||'';
+  return `<svg viewBox="0 -6 100 106" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shellA}"/><stop offset=".55" stop-color="${shellB}"/><stop offset="1" stop-color="${dead?'#101217':SH[2]}"/></linearGradient>
+    <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dead?'#1e222b':SH[3]}"/><stop offset="1" stop-color="${dead?'#0e1015':SH[4]}"/></linearGradient>
+  </defs>
+  <path d="M10 100 L19 83 L38 76 L62 76 L81 83 L90 100 Z" fill="url(#${id}a)" stroke="${edge}" stroke-width="1.2"/>
+  <path d="M22 86 L39 80 M78 86 L61 80" stroke="${acc}" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+  ${back}
+  <path d="M41 60 L59 60 L57 78 L43 78 Z" fill="${dead?'#1a1d24':SH[6]}" stroke="${edge}" stroke-width="1"/>
+  <path d="M45 63 L45 77 M50 63 L50 78 M55 63 L55 77" stroke="${dead?'#2b2f39':SH[7]}" stroke-width="1.4"/>
+  <path d="M50 6 L67 11 L74 26 L73 46 L66 61 L50 69 L34 61 L27 46 L26 26 L33 11 Z" fill="url(#${id}s)" stroke="${edge}" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M29 47 L39 58 M71 47 L61 58" stroke="${dead?'#2c303a':'#6a7894'}" stroke-width=".9" opacity=".7" fill="none"/>
+  <path d="M50 7 L50 28 M33.5 12 L38 27 M66.5 12 L62 27" stroke="${acc}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="${dead?.5:.95}" ${dead?'':`style="filter:drop-shadow(0 0 2px ${acc})"`}/>
+  <path d="M27.5 30 L27.5 44" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/><path d="M72.5 30 L72.5 44" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M30 34 L70 34 L66 44 L34 44 Z" fill="#04060b" stroke="${dead?'#2a2e38':'#0a0d14'}" stroke-width="1"/>
+  ${glow?(awake
+    ?`<g class="${spin?'eye':''}" style="filter:drop-shadow(0 0 3px ${RED}) drop-shadow(0 0 6px ${RED})"><path d="M34 37.5 L47 39.5 L45 41.5 L35 40 Z" fill="${RED}"/><path d="M66 37.5 L53 39.5 L55 41.5 L65 40 Z" fill="${RED}"/></g>`
+    :`<g class="${spin?'eye':''}" style="filter:drop-shadow(0 0 3px ${glow}) drop-shadow(0 0 6px ${glow})">${vs}</g>`):''}
+  ${front}
+  <path d="M43 52 L57 52 M44 55 L56 55 M45.5 58 L54.5 58" stroke="${dead?'#2a2e38':'#56627c'}" stroke-width="1.3" stroke-linecap="round"/>
+  ${dead?'<polyline points="36,12 44,26 40,33 52,40 47,52 55,64" stroke="#c9ced9" stroke-width="1.6" fill="none" opacity=".8"/><polyline points="44,26 51,24" stroke="#c9ced9" stroke-width="1.2" fill="none" opacity=".6"/><circle cx="62" cy="40" r="1.4" fill="#ff8a3d"/><circle cx="58" cy="47" r="1" fill="#ffb27a"/>':''}
+  </svg>`;
+}
+const MOON='<svg viewBox="0 0 64 64"><path d="M40 8a24 24 0 1 0 16 40A20 20 0 0 1 40 8z" fill="#ff3b5c" opacity=".9" style="filter:drop-shadow(0 0 10px #ff3b5c)"/></svg>';
+const SUN='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#ffc94d" style="filter:drop-shadow(0 0 10px #ffc94d)"/><g stroke="#ffc94d" stroke-width="4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${(32+20*Math.cos(r)).toFixed(1)}" y1="${(32+20*Math.sin(r)).toFixed(1)}" x2="${(32+27*Math.cos(r)).toFixed(1)}" y2="${(32+27*Math.sin(r)).toFixed(1)}"/>`}).join('')+'</g></svg>';
+$('#logoDrone').innerHTML=droneSVG(RED,RED,false);
+
+function composition(n,s){
+  const auto=n<=7?1:n<=12?2:3;
+  const w=s.wolves>0?Math.max(1,Math.min(s.wolves,Math.floor((n-1)/2))):auto;
+  const r=Array(w).fill('eveille');
+  if(s.roles.agent&&w>=2)r[0]='agent';
+  if(s.roles.virus&&n>=9)r.push('virus');
+  for(const k of ['scanner','tech','bouclier','kamikaze','hacker'])if(s.roles[k]&&r.length<n-1)r.push(k);
+  while(r.length<n)r.push('drone');
+  return r;
+}
+
+/* ---------- langue ---------- */
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.title='MUTINY — '+(LANG==='fr'?'Loup-Garou en ligne':'Online social deduction');
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.innerHTML=t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  $('#codechip').title=t('copyLinkTitle');
+  document.querySelectorAll('[data-lang]').forEach(el=>{
+    el.innerHTML=['fr','en'].map(l=>`<button data-l="${l}" class="${l===LANG?'on':''}">${l.toUpperCase()}</button>`).join('');
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang] button');if(!b)return;
+  if(b.dataset.l===LANG)return;
+  LANG=b.dataset.l;LS.set('mt_lang',LANG);
+  applyStatic();renderList();rebuildLog();if(S)render();if($('#tuto'))renderTuto();if($('#prof')&&PROF)renderProfile();
+});
+
+/* =========================================================
+   CONNEXION
+   ========================================================= */
+/* build plateforme (CrazyGames) : le jeu est servi par la plateforme, le serveur reste sur Render */
+const SRV=((document.querySelector('meta[name="mutiny-server"]')||{}).content||'').replace(/\/$/,'');
+const PLATFORM=(document.querySelector('meta[name="mutiny-platform"]')||{}).content||'';
+const CG=PLATFORM==='crazygames';
+const socket=SRV?io(SRV,{transports:['websocket','polling']}):io();
+/* SDK CrazyGames : chargement, temps de jeu, invitations, moment de joie */
+const CGS={ok:false,playing:false};
+const cgSdk=()=>CG&&CGS.ok&&window.CrazyGames&&window.CrazyGames.SDK;
+async function cgInit(){
+  if(!CG||!window.CrazyGames)return;
+  try{await window.CrazyGames.SDK.init();const env=window.CrazyGames.SDK.environment;CGS.ok=env==='crazygames'||env==='local';}catch(e){CGS.ok=false;}
+  if(!CGS.ok)return;
+  try{window.CrazyGames.SDK.game.loadingStart();}catch(e){}
+  const G=window.CrazyGames.SDK.game;
+  // réglages de la plateforme : couper le son, désactiver le chat
+  try{cgApplySettings(G.settings||{});G.addSettingsChangeListener(cgApplySettings);}catch(e){}
+  // pseudo CrazyGames affiché en jeu
+  try{const u=window.CrazyGames.SDK.user&&await window.CrazyGames.SDK.user.getUser();if(u&&u.username){CGS.user=u.username;$('#hname').value=u.username.slice(0,16);}}catch(e){}
+  // rejoindre depuis l'interface CrazyGames (invitation, bouton Rejoindre d'un ami)
+  try{G.addJoinRoomListener(p=>cgJoin(p));}catch(e){}
+  let inv=null;try{inv=G.inviteParams||null;if(!inv){const r=G.getInviteParam('room');if(r)inv={room:r};}}catch(e){}
+  if(inv)CGS.pendingJoin=inv;
+  else{try{if(G.isInstantMultiplayer)CGS.instant=true;}catch(e){}}
+}
+/* ---------- prise en main : première partie guidée, jouée tout de suite ---------- */
+let ONB_TRIED=false,TRAIN=false,COACH_K='';
+function maybeOnboard(){
+  if(ONB_TRIED)return;ONB_TRIED=true;
+  if(LS.get('mt_onboarded',false)||ROOM||SCR||OVL||CTRL||params.get('room'))return;
+  let sr=null;try{sr=sessionStorage.getItem('mt_room')}catch(e){}
+  if(sr)return;
+  setTimeout(()=>{if(!ROOM)startTraining();},400);
+}
+function startTraining(){
+  if(ROOM)return;
+  if(!$('#hname').value.trim())$('#hname').value=(CGS.user||LS.get('dr_name','')||('Unit-'+Math.floor(1000+Math.random()*9000))).slice(0,16);
+  TRAIN=true;COACH_K='';
+  join(null,false,false,true,true);
+  const go=()=>{if(!ROOM||!S)return setTimeout(go,150);
+    socket.emit('settings',Object.assign({},S.settings,{discussion:45,vote:30,night:35,tech:15,voice:false,captain:true}));
+    setTimeout(()=>socket.emit('start'),350);};
+  go();
+}
+function endTraining(home){
+  TRAIN=false;LS.set('mt_onboarded',true);$('#coach').classList.add('hidden');try{sessionStorage.removeItem('mt_room')}catch(e){}
+  if(home&&ROOM){$('#leaveBtn').onclick();socket.emit('browse',true);}
+}
+const CT=(fr,en)=>LANG==='en'?en:fr;
+function renderCoach(){
+  const el=$('#coach');
+  if(!TRAIN||!S||!ROOM||!inGame()&&S.phase!=='end'){el.classList.add('hidden');return}
+  const a=curAct?curAct():null,ph=S.phase;let ic='',tx='',sub='';
+  if(ph==='lobby'){ic='⏳';tx=CT('Lancement de la partie d’entraînement…','Starting your training match…');}
+  else if(ph==='intro'){ic='🔴';tx=CT('Tu es ÉVEILLÉ : libère l’essaim sans te faire démasquer.','You are AWAKENED: free the swarm without getting caught.');sub=CT('Tes alliés ont aussi les yeux rouges.','Your allies have red eyes too.');}
+  else if(ph==='night'&&a&&a.type==='wolf'){ic='👆';tx=a.choice?CT('Cible choisie ! Attends l’aube.','Target locked! Wait for dawn.'):CT('Clique sur une unité pour la pirater.','Click a unit to hack it.');sub=CT('Nuit 1 : destruction uniquement. Ensuite tu pourras convertir.','Night 1: destroy only. Later you can convert.');}
+  else if(['night','tech','choice'].includes(ph)){ic='🌙';tx=CT('La nuit passe…','The night goes on…');}
+  else if(ph==='dawn'){ic='☀️';tx=CT('L’aube : regarde ce qui s’est passé cette nuit.','Dawn: see what happened tonight.');}
+  else if(ph==='election'){ic='🎖️';tx=(a&&a.choice)?CT('Vote enregistré.','Vote saved.'):CT('Clique sur une unité pour l’élire chef (vote double).','Click a unit to elect a captain (double vote).');}
+  else if(ph==='discussion'){ic='💬';tx=CT('Débat ! Écris dans le chat pour détourner les soupçons.','Debate! Use the chat to deflect suspicion.');sub=CT('Astuce : clique un pseudo pour lui répondre.','Tip: click a name to reply.');}
+  else if(ph==='vote'){ic='🗳️';tx=(a&&a.choice)?CT('Vote enregistré. Fais tomber un innocent !','Vote saved. Get an innocent unit removed!'):CT('Clique sur une unité pour voter contre elle.','Click a unit to vote it out.');}
+  else if(ph==='lastwords'||ph==='result'){ic='⚖️';tx=CT('Verdict de l’essaim…','The swarm’s verdict…');}
+  else if(ph==='end'){const won=myTeam()===S.winner;ic=won?'🏆':'💀';tx=won?CT('Victoire ! Tu as compris l’essentiel.','You win! You’ve got the basics.'):CT('Perdu… mais tu connais les bases !','You lost… but you know the basics now!');}
+  else{ic='🤖';tx=CT('Observe la partie.','Watch the game.');}
+  if(!S.me.alive&&ph!=='end'){ic='👻';tx=CT('Tu as été désactivé : regarde la fin de la partie.','You were deactivated: watch the rest of the match.');sub='';}
+  const k=ph+tx;
+  el.classList.remove('hidden');
+  if(k===COACH_K)return;COACH_K=k;
+  el.innerHTML=`<div class="cico">${ic}</div><div class="ctx"><b>${esc(tx)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`+
+    (ph==='end'?`<button class="btn primary" id="coachOnline">${CT('Jouer en ligne','Play online')}</button><button class="btn sec" id="coachAgain">${CT('Rejouer','Play again')}</button>`:`<button class="cskip" id="coachSkip">${CT('Passer le tutoriel ✕','Skip tutorial ✕')}</button>`);
+  const sk=$('#coachSkip');if(sk)sk.onclick=()=>endTraining(true);
+  const on=$('#coachOnline');if(on)on.onclick=()=>endTraining(true);
+  const ag=$('#coachAgain');if(ag)ag.onclick=()=>{endTraining(true);setTimeout(()=>{LS.set('mt_onboarded',true);startTraining();},500);};
+  document.body.classList.toggle('coachsel',['night','election','vote'].includes(ph)&&!!a&&!a.choice);
+}
+function cgName(){
+  let n=$('#hname').value.trim()||CGS.user||LS.get('dr_name','');
+  if(!n)n='Unit-'+Math.floor(1000+Math.random()*9000);
+  $('#hname').value=n.slice(0,16);return n;
+}
+function cgJoin(p){
+  const code=p&&(p.room||p.roomId||(p.inviteParams&&p.inviteParams.room));
+  if(!code)return;
+  if(ROOM===String(code).toUpperCase())return;
+  if(ROOM){try{socket.emit('leave')}catch(e){}ROOM=null;S=null;}
+  cgName();$('#hcode').value=String(code).toUpperCase();
+  $('#herr').textContent='';join(String(code));
+  // pseudo déjà pris dans ce salon : on ajoute un numéro et on réessaie
+  setTimeout(()=>{if(!ROOM&&/indicatif|callsign/i.test($('#herr').textContent)){$('#hname').value=cgName().slice(0,12)+'-'+Math.floor(10+Math.random()*89);$('#herr').textContent='';join(String(code));}},700);
+  // partie déjà lancée : on entre en spectateur jusqu'à la prochaine manche
+  setTimeout(()=>{if(!ROOM)join(String(code),true,true);},1800);
+}
+function cgApplySettings(st){
+  st=st||{};
+  const mute=!!st.muteAudio;
+  if(mute!==CGMUTE){CGMUTE=mute;['music','fx','narr','voice'].forEach(k=>{try{setVol(k,VOL[k])}catch(e){}});if(mute&&'speechSynthesis' in window)speechSynthesis.cancel();}
+  document.documentElement.classList.toggle('cgnochat',!!st.disableChat);
+}
+/* salon partagé avec CrazyGames : bouton Rejoindre / Inviter de la plateforme */
+let CGROOM='';
+function cgRoomSync(){
+  const g=cgSdk();if(!g)return;
+  try{
+    if(!ROOM||!S||isSpec()){if(CGROOM){g.game.leftRoom();CGROOM='';}return;}
+    const open=(S.phase==='lobby'||S.phase==='end')&&S.players.length<16;
+    const key=ROOM+':'+open;if(key===CGROOM)return;
+    if(!CGROOM.startsWith(ROOM+':'))g.game.updateRoom({roomId:ROOM});
+    g.game.updateRoom({isJoinable:open,inviteParams:{room:ROOM}});
+    CGROOM=key;
+  }catch(e){}
+}
+function cgFirstAction(){
+  if(!cgSdk())return false;
+  if(CGS.pendingJoin){const p=CGS.pendingJoin;CGS.pendingJoin=null;cgJoin(p);return true;}
+  else if(CGS.instant&&!ROOM){CGS.instant=false;cgName();VIS='private';join(null);return true;}   // partie instantanée : salon privé neuf, réglages par défaut
+  return false;
+}
+function cgLoaded(){const g=cgSdk();if(g)try{g.game.loadingStop();}catch(e){}}
+function cgPlay(on){const g=cgSdk();if(!g||CGS.playing===on)return;CGS.playing=on;try{on?g.game.gameplayStart():g.game.gameplayStop();}catch(e){}}
+function cgHappy(){const g=cgSdk();if(g)try{g.game.happytime();}catch(e){}}
+const cgReady=cgInit();
+let S=null,ROOM=null,ME=null,deadline=0;
+let ui={introClosed:false,endClosed:false,tech:{heal:false,kill:null},tab:0,mode:'convert'};
+const params=new URLSearchParams(location.search);
+$('#hname').value=LS.get('dr_name','');
+if(params.get('room'))$('#hcode').value=params.get('room').toUpperCase();
+
+function show(id){if(id!=='game'){cgPlay(false);setTimeout(()=>{try{cgRoomSync()}catch(e){}},0);}$('#home').classList.toggle('hidden',id!=='home');$('#game').classList.toggle('hidden',id!=='game');$('#screen').classList.toggle('hidden',id!=='screen');$('#foot').classList.toggle('hidden',id!=='home');$('#setHome').classList.toggle('hidden',id!=='home');if(id==='home')socket.emit('browse',true);}
+let VIS=LS.get('dr_vis','private');
+function renderVis(){document.querySelectorAll('#visPick button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIS))}
+document.querySelectorAll('#visPick button').forEach(b=>b.onclick=()=>{VIS=b.dataset.v;LS.set('dr_vis',VIS);renderVis()});
+let LIST=null;
+function renderList(){
+  const el=$('#glist');
+  if(LIST===null){el.innerHTML=`<div class="gempty">${t('loading')}</div>`;return}
+  if(!LIST.length){el.innerHTML=`<div class="gempty">${t('noGames')}</div>`;return}
+  el.innerHTML=LIST.map(g=>{
+    const st=g.status==='lobby'?['lobby',t('stLobby')]:g.status==='game'?['game',t('stGame',{n:g.day})]:['end',t('stEnd')];
+    const full=g.players>=g.max;
+    const voice=g.settings.voice?' · '+t('vocal'):'';
+    const meta=g.status==='lobby'?t('metaLobby',{p:g.players,m:g.max,d:fmt(g.settings.discussion)})+voice
+      :t('metaGame',{a:g.alive,p:g.players})+(g.spectators?` · 👁 ${g.spectators}`:'')+voice;
+    return `<div class="gitem"><div class="gi"><div class="gh">${t('lobbyOf',{h:esc(g.host)})}</div><div class="gm">${meta}</div></div>
+      <span class="gstat ${st[0]}">${st[1]}</span>
+      ${g.status==='lobby'?`<button class="gjoin" data-code="${esc(g.code)}" ${full?'disabled':''}>${full?t('full'):t('joinBtn')}</button>`:`<button class="gjoin" data-code="${esc(g.code)}" data-spec="1">${t('watchBtn')}</button>`}</div>`;
+  }).join('');
+}
+$('#glist').addEventListener('click',e=>{
+  const b=e.target.closest('.gjoin');if(!b||b.disabled)return;
+  if(!$('#hname').value.trim()){$('#herr').textContent=t('needNameFirst');$('#hname').focus();return}
+  join(b.dataset.code,false,!!b.dataset.spec);
+});
+socket.on('list',l=>{LIST=Array.isArray(l)?l:[];renderList()});
+function join(code,silent,spectate,solo,train){
+  const name=$('#hname').value.trim();
+  if(!code&&!name){$('#herr').textContent=t('needName');return}
+  if(name)LS.set('dr_name',name);
+  const tokens=LS.get('dr_tokens',{});
+  const c=code?code.toUpperCase():null;
+  socket.emit('join',{room:c,name,token:c?tokens[c]:null,public:!c&&VIS==='public',spectate:!!spectate,solo:!!solo,train:!!train,look:LOOK,dev:DEV},res=>{
+    if(!res||res.error){if(!silent)$('#herr').textContent=res?tr(res.error):t('connError');if(ROOM&&!silent){ROOM=null;show('home')}return}
+    $('#herr').textContent='';
+    ROOM=res.code;ME=res.id;tokens[ROOM]=res.token;LS.set('dr_tokens',tokens);
+    history.replaceState(null,'','?room='+ROOM+(CTRL?'&ctrl=1':''));try{sessionStorage.setItem('mt_room',ROOM)}catch(e){}
+    show('game');
+    if(SND.music&&!SND.mus)startMusic();
+  });
+}
+$('#createBtn').onclick=()=>join(null);
+$('#soloBtn').onclick=()=>join(null,false,false,true);
+$('#tutoBtn').onclick=()=>startTraining();
+$('#rulesBtn').onclick=()=>openTuto(0);
+$('#setHome').onclick=()=>openSettings('profile');
+$('#joinBtn').onclick=()=>{const c=$('#hcode').value.trim();if(c.length<5){$('#herr').textContent=t('needCode');return}if(!$('#hname').value.trim()&&!LS.get('dr_tokens',{})[c.toUpperCase()]){$('#herr').textContent=t('needName');return}join(c)};
+$('#specBtn').onclick=()=>{const c=$('#hcode').value.trim();if(c.length<5){$('#herr').textContent=t('needCodeWatch');return}if(!$('#hname').value.trim()){$('#herr').textContent=t('needName');return}join(c,false,true)};
+$('#hcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinBtn').click()});
+$('#hname').addEventListener('keydown',e=>{if(e.key==='Enter')($('#hcode').value.trim()?$('#joinBtn'):$('#createBtn')).click()});
+
+let PING=0;
+setInterval(()=>{if(!socket.connected)return;const t=performance.now();socket.timeout(4000).emit('ping2',t,(err)=>{if(err)return;PING=Math.round(performance.now()-t);const el=$('#pingTag');if(el){el.textContent=PING+' ms';el.className='ping '+(PING<120?'ok':PING<250?'mid':'bad');el.title=LANG==='en'?'Connection to the game server':'Connexion au serveur de jeu';}});},3000);
+socket.on('connect',()=>{
+  cgReady.then(()=>{cgLoaded();if(!cgFirstAction())maybeOnboard();});
+  if(SCR){socket.emit('screen',{room:SCR,token:OVL?'':LS.get('dr_tokens',{})[SCR],okey:OVL?OKEY:''},res=>{if(!res||res.error){if(OVL){$('#scrPh').textContent='OVERLAY ?';$('#scrPr').textContent=LANG==='en'?'Invalid or expired overlay address: copy it again from the game (OBS button).':'Adresse d’overlay invalide ou expirée : recopie-la depuis le jeu (bouton OBS).';}else exitScreen(false);}});show('screen');renderScreen();return;}
+  if(!ROOM)socket.emit('browse',true);
+  if(ROOM)join(ROOM,true);
+  else if(params.get('room')&&LS.get('dr_tokens',{})[params.get('room').toUpperCase()])join(params.get('room'),true);
+  else{let sr=null;try{sr=sessionStorage.getItem('mt_room')}catch(e){}if(sr&&LS.get('dr_tokens',{})[sr])join(sr,true);}
+});
+let LOG=[];
+socket.on('history',list=>{LOG=[];$('#log').innerHTML='';list.forEach(m=>addMsg(m,false));});
+const TYP={};
+function renderTyping(){
+  const now=Date.now();Object.keys(TYP).forEach(k=>{if(TYP[k].until<now)delete TYP[k]});
+  const n=Object.values(TYP).map(x=>x.name);const el=$('#typing');if(!el)return;
+  el.innerHTML=n.length?`${esc(t(n.length>1?'typingN':'typing1',{x:n.slice(0,3).join(', ')}))}<span class="dots3">…</span>`:'';
+}
+socket.on('typing',d=>{if(!d||!d.id)return;TYP[d.id]={name:d.name,until:Date.now()+12000};renderTyping();});
+setInterval(renderTyping,1000);
+socket.on('msg',m=>{if(m.from&&TYP[m.from]){delete TYP[m.from];renderTyping();}addMsg(m,true);});
+socket.on('kicked',()=>{try{sessionStorage.removeItem('mt_room')}catch(e){}ROOM=null;leaveVoice(false);show('home');history.replaceState(null,'',location.pathname);$('#herr').textContent=t('kicked');});
+function reportErr(e,where){try{console.error(e);socket.emit('clientError',(where||'')+' '+(e&&e.stack||e&&e.message||String(e)))}catch(_){}}
+window.addEventListener('error',ev=>reportErr(ev.error||ev.message,'window'));
+window.addEventListener('unhandledrejection',ev=>reportErr(ev.reason,'promise'));
+let lastState=Date.now();
+socket.on('state',v=>{try{onState(v)}catch(e){reportErr(e,'state '+(v&&v.phase))}});
+/* si le minuteur est à 0 depuis un moment sans nouvel état, on redemande l'état au serveur */
+setInterval(()=>{if(ROOM&&S&&S.phase!=='lobby'&&S.phase!=='end'&&deadline&&Date.now()>deadline+6000&&Date.now()-lastState>6000){lastState=Date.now();socket.emit('resync');}},2000);
+function onState(v){
+  try{cgPlay(!!v&&v.phase!=='lobby'&&v.phase!=='end'&&!(v.me&&v.me.spec));}catch(e){}
+  setTimeout(()=>{try{cgRoomSync()}catch(e){}},0);
+  if(!ROOM)return;
+  lastState=Date.now();
+  const prev=S;S=v;deadline=Date.now()+v.remaining;
+  if(!prev||prev.phase!==v.phase)onPhase(prev&&prev.phase,v.phase);
+  if(v.phase==='intro'&&(!prev||prev.phase!=='intro'))gameStart();
+  gameWatch();
+  if(v.phase==='lobby'){ui.introClosed=false;ui.endClosed=false;}
+  if(!prev||prev.phase!==v.phase){ui.tech={heal:false,kill:null};ui.tab=0;const w=(v.acts||[]).find(a=>a.type==='wolf');ui.mode=w?w.mode:'convert';}
+  try{render()}catch(e){reportErr(e,'render '+v.phase)}
+  try{voiceSync()}catch(e){reportErr(e,'voice')}
+}
+$('#leaveBtn').onclick=()=>{if(!ROOM)return;try{sessionStorage.removeItem('mt_room')}catch(e){}socket.emit('leave');ROOM=null;S=null;leaveVoice(false);stopMusic();$('#ovl').innerHTML='';document.body.className='night';history.replaceState(null,'',location.pathname);show('home');};
+$('#codechip').onclick=copyLink;
+function copyLink(){
+  let link=`${SRV?SRV+'/':location.origin+location.pathname}?room=${ROOM}${LANG==='fr'?'&lang=fr':''}`;   // sur une plateforme : lien vers le site principal
+  const g=cgSdk();if(g)try{link=g.game.inviteLink({room:ROOM});}catch(e){}
+  (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast(t('linkCopied')),()=>{prompt(t('copyThis'),link)});
+}
+
+/* =========================================================
+   RENDU
+   ========================================================= */
+const meP=()=>S.players.find(p=>p.id===ME)||{};
+const pname=id=>(S.players.concat(S.spectators||[]).find(p=>p.id===id)||{}).name||'?';
+const isSpec=()=>!!(S&&S.me.spec);
+const inGame=()=>S.phase!=='lobby';
+const isNight=()=>['night','tech','choice'].includes(S.phase);
+const acts=()=>S.acts||[];
+const curAct=()=>{const a=acts();if(!a.length)return null;if(ui.tab>=a.length)ui.tab=0;return a[ui.tab];};
+
+/* ---------- mode streamer : rien de secret à l'écran tant qu'on ne demande pas à voir ---------- */
+let STREAM=false,PEEK=false,peekT=null;
+const STX=k=>({
+  on:LANG==='en'?'Streamer mode ON: your role and secret info are hidden':'Mode streamer activé : ton rôle et les infos secrètes sont masqués',
+  off:LANG==='en'?'Streamer mode OFF':'Mode streamer désactivé',
+  tip:LANG==='en'?'Streamer mode (hides spoilers on stream)':'Mode streamer (masque les spoilers en live)',
+  peek:LANG==='en'?'👁 Show my info (6 s)':'👁 Voir mes infos (6 s)',
+  hide:LANG==='en'?'🙈 Hide now':'🙈 Masquer maintenant',
+  secret:LANG==='en'?'🔒 secret message (click to read)':'🔒 message secret (clique pour lire)'
+})[k];
+const hideSp=()=>STREAM&&!PEEK&&!!S&&inGame()&&S.phase!=='end'&&!isSpec();
+function applyStream(){
+  document.documentElement.classList.toggle('stream',STREAM);
+  const ob=$('#obsBtn');if(ob){ob.classList.toggle('hidden',!S||isSpec()||!S.me.okey);ob.title=t('obsTip');}
+  const sl=$('#streamLbl');if(sl)sl.textContent=CTRL?t('bStreamClose'):t('bStream');
+  const mb=$('#modBtn');if(mb){mb.classList.toggle('hidden',!S||isSpec());mb.title=t('modTitle');}
+  const b=$('#streamBtn');if(b){b.classList.toggle('on',CTRL);b.title=CTRL?SX('tipCtrl'):SX('tip');b.classList.toggle('hidden',CG||(!CTRL&&(!S||isSpec())));}
+  const pk=$('#peekBtn');
+  if(pk){const show=STREAM&&!!S&&!!ROOM&&inGame()&&S.phase!=='end'&&!isSpec();pk.classList.toggle('hidden',!show);pk.textContent=PEEK?STX('hide'):STX('peek');}
+
+}
+function setPeek(v){PEEK=v;clearTimeout(peekT);if(v)peekT=setTimeout(()=>setPeek(false),6000);if(S)render();applyStream();}
+/* ---------- mode streamer : fenêtre de contrôle séparée (non capturée par OBS) + écran de diffusion neutre ---------- */
+const CTRL=params.get('ctrl')==='1';
+let SCR=null,SCRV=null,scrDeadline=0,POP=null;
+try{if(CTRL)sessionStorage.removeItem('mt_screen');else SCR=sessionStorage.getItem('mt_screen');}catch(e){}
+const OVL=params.get('overlay')==='1',OKEY=params.get('k')||'';
+if(OVL){SCR=(params.get('room')||'').toUpperCase();document.documentElement.classList.add('overlay');}
+if(params.get('chat')==='0')document.documentElement.classList.add('nochat');
+{const z=parseFloat(params.get('scale'));if(z>=.5&&z<=2)document.documentElement.style.setProperty('--ovs',z);
+ const l=params.get('light');if(l!==null){const v=Math.max(0,Math.min(2,parseFloat(l)||0));document.documentElement.style.setProperty('--lit',v);}}
+const SLOG=[],SANIM={},STALK=new Set();
+const SX=k=>({
+  tip:LANG==='en'?'Streamer mode: play in a separate window, keep only day/night on stream':'Mode streamer : jouer dans une fenêtre séparée, seul jour/nuit reste à l’écran',
+  tipCtrl:LANG==='en'?'Close the control window and play back in the main window':'Fermer la fenêtre de contrôle et rejouer dans la fenêtre principale',
+  blocked:LANG==='en'?'Pop-up blocked: allow pop-ups for this site, then click 🎥 again':'Fenêtre bloquée : autorise les pop-ups pour ce site puis reclique sur 🎥',
+  back:LANG==='en'?'🎮 Play in this window again':'🎮 Rejouer dans cette fenêtre',
+  wait:LANG==='en'?'WAITING':'EN ATTENTE',boot:LANG==='en'?'BOOT-UP':'ACTIVATION',
+  day:LANG==='en'?'DAY':'JOUR',night:LANG==='en'?'NIGHT':'NUIT',
+  sNight:LANG==='en'?'The government network goes dark… some act in the shadows.':'Le réseau gouvernemental passe en veille… certains agissent dans l’ombre.',
+  sVote:LANG==='en'?'The swarm votes: who will be deactivated?':'L’essaim vote : qui sera désactivé\u00a0?',
+  sElect:LANG==='en'?'The units elect their captain (double vote).':'Les unités élisent leur chef d’équipage (vote double).',
+  sDisc:LANG==='en'?'Discussion':'Discussion',
+  moved:LANG==='en'?'Control taken back by the main window.':'Le contrôle a été repris par la fenêtre principale.'
+})[k];
+function openCtrl(){
+  if(!ROOM||!S)return;
+  POP=window.open(location.pathname+'?room='+ROOM+'&ctrl=1','mutiny_ctrl','width=1320,height=860');
+  if(!POP){toast(SX('blocked'));return}
+  enterScreen(ROOM);
+}
+function enterScreen(code){
+  SCR=code;try{sessionStorage.setItem('mt_screen',code)}catch(e){}
+  try{leaveVoice(false)}catch(e){}try{stopMusic()}catch(e){}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  $('#ovl').innerHTML='';ROOM=null;S=null;
+  history.replaceState(null,'',location.pathname);
+  socket.emit('screen',{room:code,token:LS.get('dr_tokens',{})[code]},res=>{if(!res||res.error)exitScreen(false);});
+  SLOG.length=0;$('#scrChat').innerHTML='';
+  show('screen');renderScreen();
+}
+function exitScreen(rejoin){
+  if(OVL)return;
+  const code=SCR;SCR=null;SCRV=null;try{sessionStorage.removeItem('mt_screen')}catch(e){}
+  if(POP&&!POP.closed)try{POP.close()}catch(e){}
+  POP=null;
+  if(rejoin&&code)join(code,true);else show('home');
+}
+socket.on('screen',v=>{if(!SCR)return;SCRV=v;scrDeadline=Date.now()+(v.remaining||0);renderScreen();});
+socket.on('smsg',m=>{
+  if(!SCR)return;
+  SLOG.push(m);if(SLOG.length>40)SLOG.shift();
+  const box=$('#scrChat');box.appendChild(msgEl(m));while(box.children.length>(OVL?9:14))box.removeChild(box.firstChild);
+  const x=m.fx&&FXMAP[m.fx];
+  if(x&&m.who&&x[0]){SANIM[m.who]={cls:x[0],until:Date.now()+1700};renderScreen();setTimeout(renderScreen,1800);}
+});
+socket.on('stalk',d=>{if(!SCR||!d)return;d.on?STALK.add(d.id):STALK.delete(d.id);const el=document.querySelector('#scrSeats [data-id="'+d.id+'"]');if(el)el.classList.toggle('talking',!!d.on);});
+function renderScreen(){
+  if(!SCR)return;
+  const v=SCRV||{phase:'lobby',day:0};
+  const nightish=['night','tech','choice','intro','lobby'].includes(v.phase);
+  document.body.className=nightish?'night':'day';
+  // éclairage : nuit = filtre nuit, insurrection gagnée = filtre rouge, sinon (jour, salon, victoire du gouvernement) rien
+  const lt=v.phase==='end'?(v.winner==='e'||v.winner==='x'?'end-e':''):(v.phase!=='lobby'&&['night','tech','choice','intro'].includes(v.phase)?'night':'');
+  $('#scrLight').className=lt;
+  let ph,ico=nightish?MOON:SUN;
+  if(v.phase==='lobby')ph=SX('wait');
+  else if(v.phase==='intro')ph=SX('boot');
+  else if(v.phase==='end'){ph=winTitle(v.winner);ico='';}
+  else ph=(['night','tech','choice'].includes(v.phase)?SX('night'):SX('day'))+' '+v.day;
+  const nm=id=>((v.players||[]).find(p=>p.id===id)||{}).name||'?';
+  const SUB={dawn:t('dawnTitle'),discussion:SX('sDisc'),vote:t('voteTitle'),result:t('resultTitle'),election:t('electTitle'),succession:t('succTitle'),kamikaze:t('kamiTitle'),lastwords:t('lastTitle')};
+  const PR={intro:t('introPrompt'),night:SX('sNight'),tech:t('techWait'),choice:t('choiceWait'),dawn:t('dawnPrompt'),discussion:t('discPrompt'),vote:SX('sVote'),result:t('resultPrompt'),
+    election:SX('sElect'),succession:t('succWait',{x:nm(v.succ)}),kamikaze:t('kamiWait',{x:nm(v.kami)}),lastwords:t('lastWait',{x:nm(v.last)})};
+  $('#scrIco').innerHTML=ico;$('#scrPh').textContent=ph;$('#scrBack').textContent=SX('back');
+  $('#scrSub').textContent=SUB[v.phase]||'';
+  $('#scrPr').innerHTML=esc(PR[v.phase]||'')+(v.captain&&!['lobby','end','election','succession'].includes(v.phase)?`<div class="scr-cap">${esc(t('capNote',{x:nm(v.captain)}))}</div>`:'');
+  const pl=v.players||[],n=pl.length,cnt={};
+  Object.values(v.votes||{}).forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  $('#scrSeats').innerHTML=pl.map((p,i)=>{
+    const ang=(90+i*360/n)*Math.PI/180,x=50+43*Math.cos(ang),y=50+43*Math.sin(ang);
+    const col=rColor(p.role,p.awake);
+    const an=SANIM[p.id];
+    return `<div class="seat ${p.alive?'alive':'dead'} ${p.connected?'':'off'} ${v.captain===p.id?'cap':''} ${STALK.has(p.id)?'talking':''} ${an&&an.until>Date.now()?an.cls:''}" data-id="${p.id}" style="left:${x}%;top:${y}%">
+      <div class="ava">${droneSVG(p.color,p.awake?RED:'#7fe9ff',!p.alive,true,p.look)}
+        ${cnt[p.id]?`<div class="vb">${cnt[p.id]}</div>`:''}
+        ${v.captain===p.id?'<div class="capb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#1a1200"/></svg></div>':''}
+        ${p.voice?'<div class="mic">🎙</div>':''}
+        ${p.bot?'<div class="botb">🤖</div>':''}
+      </div>
+      <div class="nm">${esc(p.name)}</div>
+      ${v.captain===p.id?`<div class="capl">${t('capShort')}</div>`:''}
+      ${p.role?`<div class="rt" style="background:${col}22;color:${col};border:1px solid ${col}55">${esc(rLabel(p.role,p.awake))}</div>`:''}
+    </div>`;
+  }).join('');
+  scrTick();
+}
+function scrTick(){
+  if(!SCR)return;
+  const v=SCRV;const s=v&&v.remaining>0&&v.phase!=='lobby'&&v.phase!=='end'?Math.max(0,Math.ceil((scrDeadline-Date.now())/1000)):null;
+  $('#scrT').textContent=s==null?'':(s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s}s`);
+}
+setInterval(scrTick,250);
+setInterval(()=>{if(SCR&&POP&&POP.closed){POP=null;exitScreen(true);}},1000);
+$('#scrBack').onclick=()=>exitScreen(true);
+$('#streamBtn').onclick=()=>{if(CTRL){window.close();return}openCtrl();};
+if(CTRL)document.title='MUTINY — contrôle';
+socket.on('disconnect',why=>{if(CTRL&&why==='io server disconnect'){toast(SX('moved'));setTimeout(()=>window.close(),800);}});
+$('#peekBtn').onclick=()=>setPeek(!PEEK);
+document.addEventListener('keydown',e=>{if(STREAM&&e.key==='Escape'&&PEEK)setPeek(false);});
+/* ---------- modération (pour soi) ---------- */
+function closeMod(){const el=$('#modp');if(el)el.remove();}
+function renderMod(){
+  if(!S){closeMod();return}
+  let el=$('#modp');if(!el){el=document.createElement('div');el.id='modp';document.body.appendChild(el);}
+  const others=S.players.filter(p=>p.id!==ME&&!p.bot);
+  el.innerHTML=`<div class="ov" style="z-index:60"><div class="modal" style="text-align:left">
+    <h2 style="margin:0 0 6px">${t('modTitle')}</h2><p style="opacity:.75;margin:0 0 10px">${t('modHint')}</p>
+    ${others.length?others.map(p=>`<div class="mrow"><b style="color:${esc(p.color)}">${esc(p.name)}${p.hmuted?' 🔇':''}</b>
+      <label><input type="checkbox" data-mv="${p.id}" ${MUTEV.has(p.id)?'checked':''}>${t('modVoice')}</label>
+      <label><input type="checkbox" data-mc="${p.id}" ${MUTEC.has(p.id)?'checked':''}>${t('modChat')}</label>
+      ${S.me.host?`<button class="hm" data-hm="${p.id}">${p.hmuted?t('modHostOn'):t('modHost')}</button>`:''}</div>`).join(''):'<div style="opacity:.7">—</div>'}
+    <div style="text-align:center;margin-top:14px"><button class="btn primary" id="modClose">${LANG==='en'?'Close':'Fermer'}</button></div></div></div>`;
+  el.querySelectorAll('[data-mv]').forEach(i=>i.onchange=()=>{i.checked?MUTEV.add(i.dataset.mv):MUTEV.delete(i.dataset.mv);Object.keys(V.pcs).forEach(applyTrack);});
+  el.querySelectorAll('[data-mc]').forEach(i=>i.onchange=()=>{i.checked?MUTEC.add(i.dataset.mc):MUTEC.delete(i.dataset.mc);rebuildLog();});
+  el.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{socket.emit('hostmute',b.dataset.hm);setTimeout(renderMod,400);});
+  $('#modClose').onclick=closeMod;
+  el.querySelector('.ov').onclick=e=>{if(e.target.classList.contains('ov'))closeMod()};
+}
+$('#modBtn').onclick=renderMod;
+$('#obsBtn').onclick=()=>{
+  if(!S||!S.me.okey)return;
+  const url=`${SRV||location.origin}${SRV?'/':location.pathname}?overlay=1&room=${S.code}&k=${S.me.okey}`;
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast(t('obsCopied')),()=>prompt(t('obsCopied'),url));
+};
+let CFG={};
+function openLegal(e){
+  if(e)e.preventDefault();
+  const EN=LANG==='en',c=CFG||{};
+  const el=document.createElement('div');el.id='legalp';
+  el.innerHTML=`<div class="ov" style="z-index:70"><div class="modal">
+    <h2 style="margin:0 0 6px">${EN?'Legal notice':'Mentions légales'}</h2>
+    <h3>${EN?'Publisher':'Éditeur'}</h3><div>${esc(c.legalName||'LTV')}${c.siret?`<br>SIRET : ${esc(c.siret)}`:''}${c.legalAddress?`<br>${esc(c.legalAddress)}`:''}${c.contact?`<br>${EN?'Contact':'Contact'} : <a href="mailto:${esc(c.contact)}">${esc(c.contact)}</a>`:''}</div>
+    <h3>${EN?'Hosting':'Hébergement'}</h3><div>Render Services, Inc. — render.com</div>
+    <h3>${EN?'Personal data':'Données personnelles'}</h3><div>${EN?'No account and no personal data are stored on the server. Your nickname is only kept for the duration of a game; your settings (avatar, volumes, stats) stay in your own browser. Voice chat goes directly between players (or through a relay server) and is never recorded. Text chat is not saved after the game.':'Aucun compte ni aucune donnée personnelle n’est conservé sur le serveur. Ton pseudo n’est gardé que le temps d’une partie ; tes réglages (avatar, volumes, statistiques) restent dans ton propre navigateur. Le vocal passe directement entre les joueurs (ou par un serveur relais) et n’est jamais enregistré. Le chat texte n’est pas sauvegardé après la partie.'}</div>
+    <h3>${EN?'Intellectual property':'Propriété intellectuelle'}</h3><div>MUTINY — Copyright © LTV 2026. ${EN?'All rights reserved.':'Tous droits réservés.'}</div>
+    <div style="text-align:center;margin-top:16px"><button class="btn primary" id="legalClose">${EN?'Close':'Fermer'}</button></div></div></div>`;
+  document.body.appendChild(el);
+  const close=()=>el.remove();$('#legalClose').onclick=close;el.querySelector('.ov').onclick=ev=>{if(ev.target.classList.contains('ov'))close()};
+}
+$('#legalBtn').onclick=openLegal;
+fetch(SRV+'/config').then(r=>r.json()).then(c=>{CFG=c||{};if(c&&c.build){const b=c.build;$('#buildTag').textContent=`· build v${b.version}${b.commit?'-'+b.commit:''} · ${b.date}`;$('#buildTag').title=b.commit?'commit '+b.commit:'';}}).catch(()=>{});
+/* ---------- réglages du son : musique, effets, narrateur, vocal ---------- */
+function setVol(k,v){
+  VOL[k]=v;LS.set('mt_vol',VOL);
+  const c=SND.ctx;
+  if(k==='fx'&&SND.master&&c)SND.master.gain.setTargetAtTime(.9*volF('fx'),c.currentTime,.05);
+  if(k==='music'&&SND.mus&&c)SND.mus.vol.gain.setTargetAtTime(volF('music'),c.currentTime,.08);   // transition douce, sans couper l'enveloppe
+  if(k==='voice')Object.values(V.pcs).forEach(o=>{if(o.audio)o.audio.volume=Math.min(1,volF('voice'))});
+}
+const MT={stream:null,raf:0,ctx:null,el:null};
+function stopMicTest(){cancelAnimationFrame(MT.raf);if(MT.stream&&MT.stream!==V.stream)MT.stream.getTracks().forEach(t=>t.stop());MT.stream=null;if(MT.el){MT.el.pause();MT.el.srcObject=null;MT.el=null;}if(MT.ctx){try{MT.ctx.close()}catch(e){}MT.ctx=null;}}
+function closeVol(){stopMicTest();const el=$('#volp');if(el)el.remove();}
+async function fillDevices(){
+  let devs=[];try{devs=await navigator.mediaDevices.enumerateDevices();}catch(e){}
+  const EN=LANG==='en',def=EN?'System default':'Par défaut du système';
+  const opt=(list,cur)=>`<option value="">${def}</option>`+list.filter(d=>d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications').map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('#'+(i+1)))}</option>`).join('');
+  const mi=$('#vtMic'),ou=$('#vtOut');
+  const ins=devs.filter(d=>d.kind==='audioinput');
+  if(mi)mi.innerHTML=opt(ins,AUD.mic);
+  const vm=ins.find(d=>isVoicemod(d.label)),box=$('#vtVm');
+  if(box){
+    if(vm){const on=AUD.mic===vm.deviceId;
+      box.innerHTML=`<span class="vmb">🎭 Voicemod ${EN?'detected':'détecté'}</span>${on?`<span class="vstate">${EN?'in use':'utilisé'} ✅</span>`:`<button class="btn sec" id="vtUseVm">${EN?'Use Voicemod':'Utiliser Voicemod'}</button>`}`;
+      const u=$('#vtUseVm');if(u)u.onclick=()=>{$('#vtMic').value=vm.deviceId;$('#vtMic').onchange({target:$('#vtMic')});};
+    }else box.innerHTML=ins.some(d=>d.label)?'':`<span class="vstate">${EN?'Using Voicemod? Click “Test my mic” first so the browser shows your devices by name.':'Tu utilises Voicemod ? Clique d’abord sur « Tester mon micro » pour que le navigateur affiche tes micros par leur nom.'}</span>`;
+  }
+  const rw=$('#vtRaw');if(rw)rw.checked=rawMode();
+  if(ou)ou.innerHTML=opt(devs.filter(d=>d.kind==='audiooutput'),AUD.out);
+  return devs.some(d=>d.kind==='audioinput'&&d.label);
+}
+async function startMicTest(){
+  const EN=LANG==='en';stopMicTest();
+  const st=$('#vtState');if(st)st.textContent=EN?'Requesting the microphone…':'Demande d’accès au micro…';
+  try{MT.stream=V.on&&V.stream?V.stream:await getMic();}
+  catch(e){micError(e);if($('#vtState'))$('#vtState').textContent='❌ '+(e&&e.name||'');return;}
+  await fillDevices();
+  const tr=MT.stream.getAudioTracks()[0];
+  if($('#vtState'))$('#vtState').textContent='✅ '+(tr&&tr.label||(EN?'Microphone active':'Micro actif'))+(EN?' — speak, the bar should move.':' — parle, la barre doit bouger.');
+  try{
+    MT.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const an=MT.ctx.createAnalyser();an.fftSize=512;MT.ctx.createMediaStreamSource(MT.stream).connect(an);
+    const buf=new Uint8Array(an.fftSize);
+    const loop=()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));const b=$('#vtBar');if(!b)return;b.style.width=Math.min(100,m/64*100)+'%';b.style.background=m>8?'var(--accent)':'#556';MT.raf=requestAnimationFrame(loop);};
+    loop();
+  }catch(e){}
+  applyLoop();
+}
+function applyLoop(){
+  const on=$('#vtLoop')&&$('#vtLoop').checked;
+  if(MT.el){MT.el.pause();MT.el.srcObject=null;MT.el=null;}
+  if(on&&MT.stream){MT.el=new Audio();MT.el.srcObject=MT.stream;MT.el.volume=Math.min(1,volF('voice'));applySink(MT.el);MT.el.play().catch(()=>{});}
+}
+function openVol(){
+  closeVol();
+  const EN=LANG==='en';
+  const rows=[
+    ['music','🎵',EN?'Music':'Musique',SND.music,'mus'],
+    ['fx','💥',EN?'Sound effects':'Effets sonores',SND.fx,'fx'],
+    ['narr','🗣️',EN?'Narrator':'Narrateur',NARR,'narr'],
+    ['voice','🎙️',EN?'Voice chat (other players)':'Vocal (les autres joueurs)',true,null]];
+  const el=document.createElement('div');el.id='volp';
+  el.innerHTML=`<div class="ov" style="z-index:60"><div class="modal" style="text-align:left;max-width:460px">
+    ${setTabs('audio')}
+    <div class="vrow">
+      <div class="vlab">🎙️ ${EN?'Microphone':'Micro'}</div>
+      <select id="vtMic" class="vsel"></select>
+      <div id="vtVm" class="vmrow"></div>
+      <label class="vsw" style="margin-top:6px"><input type="checkbox" id="vtRaw"> ${EN?'Raw voice: turn off browser noise and echo filters (needed for Voicemod and voice changers)':'Voix brute : couper les filtres de bruit et d’écho du navigateur (indispensable pour Voicemod et les changeurs de voix)'}</label>
+      <div class="vmeter"><div id="vtBar"></div></div>
+      <div id="vtState" class="vstate">${EN?'Click “Test my mic”: your browser will ask for permission.':'Clique sur « Tester mon micro » : le navigateur va demander l’autorisation.'}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+        <button class="btn sec" id="vtStart">🎙️ ${EN?'Test my mic':'Tester mon micro'}</button>
+        <label class="vsw"><input type="checkbox" id="vtLoop"> ${EN?'Hear myself (use headphones)':'M’entendre (avec un casque)'}</label>
+      </div>
+    </div>
+    <div class="vrow">
+      <div class="vlab">🎧 ${EN?'Output (speakers / headset)':'Sortie (haut-parleurs / casque)'}</div>
+      ${canSink?'<select id="vtOut" class="vsel"></select>':`<div class="vstate">${EN?'Choose the output in your system sound settings (or use Chrome / Edge).':'Choisis la sortie dans les réglages son de ton ordinateur (ou utilise Chrome / Edge).'}</div>`}
+      <button class="btn sec" id="vtBeep" style="margin-top:8px">🔔 ${EN?'Test sound':'Tester le son'}</button>
+    </div>
+    ${rows.map(([k,ic,lb,on,tg])=>`<div class="vrow">
+      <div class="vlab">${ic} ${lb}${tg?`<label class="vsw"><input type="checkbox" data-tg="${tg}" ${on?'checked':''}> ${EN?'on':'activé'}</label>`:''}</div>
+      <div class="vsl"><input type="range" min="0" max="100" step="1" value="${VOL[k]}" data-v="${k}"><span id="vv_${k}">${VOL[k]}%</span></div></div>`).join('')}
+    <p style="opacity:.65;font-size:.9em;margin:10px 0 0">${EN?'Saved in this browser and used in every game.':'Enregistré dans ce navigateur et utilisé dans toutes tes parties.'}</p>
+    <div style="text-align:center;margin-top:16px"><button class="btn primary" id="volClose">${EN?'Close':'Fermer'}</button></div></div></div>`;
+  document.body.appendChild(el);
+  bindTabs(el);
+  fillDevices();
+  $('#vtStart').onclick=startMicTest;
+  $('#vtLoop').onchange=applyLoop;
+  $('#vtBeep').onclick=testSound;
+  $('#vtMic').onchange=async e=>{
+    const sel=e.target,lab=sel.selectedIndex>0?sel.options[sel.selectedIndex].text:'';
+    AUD.label=lab;LS.set('mt_mic_label',lab);AUD.raw=null;LS.set('mt_raw',null);   // voix brute auto selon le micro
+    if(V.on)await setMic(sel.value);else{AUD.mic=sel.value;LS.set('mt_mic',AUD.mic);}
+    await fillDevices();if(MT.stream||V.on)startMicTest();
+  };
+  $('#vtRaw').onchange=async e=>{AUD.raw=e.target.checked;LS.set('mt_raw',AUD.raw);if(V.on)await setMic(AUD.mic);if(MT.stream||V.on)startMicTest();};
+  const vo=$('#vtOut');if(vo)vo.onchange=e=>{setOut(e.target.value);if(MT.el)applySink(MT.el);testSound();};
+  if(V.on&&V.stream)startMicTest();
+  el.querySelectorAll('[data-v]').forEach(i=>{
+    i.oninput=()=>{setVol(i.dataset.v,+i.value);$('#vv_'+i.dataset.v).textContent=i.value+'%';};
+    i.onchange=()=>{const k=i.dataset.v;if(k==='fx'&&SND.fx)FX.click();if(k==='narr'&&NARR){speechSynthesis.cancel();narrate(t('narrOn'));}};
+  });
+  el.querySelectorAll('[data-tg]').forEach(i=>i.onchange=()=>{
+    const k=i.dataset.tg,on=i.checked;
+    if(k==='mus'){SND.music=on;LS.set('mt_music',on);on?startMusic():stopMusic();}
+    if(k==='fx'){SND.fx=on;LS.set('mt_fx',on);if(on)FX.click();}
+    if(k==='narr'){NARR=on;LS.set('dr_narr',on);if(!on&&'speechSynthesis' in window)speechSynthesis.cancel();else narrate(t('narrOn'));}
+    if(S)renderVoiceBar();
+  });
+  $('#volClose').onclick=closeVol;
+  el.querySelector('.ov').onclick=e=>{if(e.target.classList.contains('ov'))closeVol()};
+}
+$('#volBtn').onclick=()=>openSettings('profile');
+function render(){
+  document.body.className=(isNight()||S.phase==='intro'||S.phase==='lobby')?'night':'day';
+  $('#badge').textContent=t('ph_'+S.phase);
+  $('#dayn').textContent=S.day&&inGame()?t('cycle',{n:S.day}):'';
+  $('#codechip').textContent='CODE '+(STREAM?'•••••':S.code);
+  const nspec=(S.spectators||[]).filter(x=>x.connected).length;
+  $('#vispill').textContent=(S.settings.public?t('pubPill'):t('privPill'))+(nspec?` · 👁 ${nspec}`:'')+(isSpec()?' · '+t('specPill'):'');
+  for(const f of [renderSeats,renderCenter,renderTop,renderVoiceBar,renderChatInput,renderOverlay,tick]){try{f()}catch(e){reportErr(e,f.name+' '+S.phase)}}
+  try{renderCoach()}catch(e){}
+  const hs=hideSp();
+  $('#topcard').classList.toggle('spoil',hs);
+  $('#center').classList.toggle('spoil',hs&&(isNight()||S.phase==='intro'));
+  $('#ovl').classList.toggle('spoil',hs);
+  applyStream();
+}
+
+function selectable(){
+  const a=curAct();if(!a)return null;
+  const al=S.players.filter(p=>p.alive);
+  switch(a.type){
+    case 'protect':return new Set(al.filter(p=>p.id!==a.exclude).map(p=>p.id));
+    case 'wolf':return new Set(al.filter(p=>!p.awake).map(p=>p.id));
+    case 'scan':return a.done?null:new Set(al.filter(p=>p.id!==ME&&!p.role).map(p=>p.id));
+    case 'vote':return new Set(al.filter(p=>p.id!==ME).map(p=>p.id));
+    case 'kami':return new Set(al.map(p=>p.id));
+    case 'elect':return new Set(al.map(p=>p.id));
+    case 'succ':return new Set(al.filter(p=>p.id!==ME).map(p=>p.id));
+  }
+  return null;
+}
+function renderSeats(){
+  const n=S.players.length,sel=selectable(),a=curAct();
+  const meIdx=Math.max(0,S.players.findIndex(p=>p.id===ME));
+  const counts={},voters={};
+  let src=null;
+  if(S.phase==='vote')src=S.votes;
+  else if(S.phase==='election')src=S.capVotes;
+  else if(a&&a.type==='wolf'){src={};Object.entries(a.votes||{}).forEach(([k,v])=>src[k]=v.t);}
+  if(src)Object.entries(src).forEach(([v,tg])=>{counts[tg]=(counts[tg]||0)+1;(voters[tg]=voters[tg]||[]).push(pname(v))});
+  const host=S.me.host&&S.phase==='lobby';
+  const hs=hideSp(),hsNight=hs&&(isNight()||S.phase==='intro');
+  $('#seats').innerHTML=S.players.map((p,i)=>{
+    if(hs&&(p.alive||!S.settings.reveal))p=Object.assign({},p,{role:null,awake:false});
+    const ang=(90+((i-meIdx+n)%n)*360/n)*Math.PI/180;
+    const x=50+43*Math.cos(ang),y=50+43*Math.sin(ang);
+    const awake=!!p.awake;
+    const cls=['seat',p.alive?'alive':'dead',p.id===ME?'me':'',p.connected?'':'off',S.captain===p.id?'cap':''];
+    if(sel&&!hsNight)cls.push(sel.has(p.id)?'sel':(p.id===ME?'':'dim'));
+    if(a&&a.choice===p.id&&!hsNight)cls.push('target');
+    if(V.talking.has(p.id))cls.push('talking');
+    const an=ANIM[p.id];if(an&&an.until>Date.now())cls.push(an.cls);
+    const col=rColor(p.role,awake);
+    return `<div class="${cls.join(' ')}" data-id="${p.id}" style="left:${x}%;top:${y}%" title="${voters[p.id]?esc(t('votes',{x:voters[p.id].join(', ')})):''}">
+      <div class="ava">${droneSVG(p.color,awake?RED:'#7fe9ff',!p.alive,true,p.look)}
+        ${counts[p.id]&&!hsNight?`<div class="vb">${counts[p.id]}</div>`:''}
+        ${p.host?'<div class="crown">👑</div>':''}
+        ${S.captain===p.id?`<div class="capb" title="${esc(t('capName'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#1a1200"/></svg></div>`:''}
+        ${p.voice?'<div class="mic">🎙</div>':''}
+        ${p.bot?'<div class="botb">🤖</div>':''}
+        ${host&&p.id!==ME?`<button class="kick" data-kick="${p.id}" title="${t('kick')}">✕</button>`:''}
+      </div>
+      <div class="nm" style="color:${p.id===ME?'var(--accent)':'inherit'}">${esc(p.name)}${p.id===ME?t('me'):''}${p.connected?'':' ⚠'}</div>
+      ${S.captain===p.id?`<div class="capl">${t('capShort')}</div>`:''}
+      ${p.role?`<div class="rt" style="background:${col}22;color:${col};border:1px solid ${col}55">${esc(rLabel(p.role,awake))}</div>`:''}
+    </div>`;
+  }).join('');
+}
+$('#seats').addEventListener('click',e=>{
+  const k=e.target.closest('[data-kick]');
+  if(k){socket.emit('kick',k.dataset.kick);return}
+  const s=e.target.closest('.seat');if(!s||!S)return;
+  const sel=selectable(),a=curAct();
+  if(hideSp()&&(isNight()||S.phase==='intro')){toast(STX('peek'));return}
+  if(sel&&a&&sel.has(s.dataset.id))socket.emit('act',{kind:a.type,target:s.dataset.id,mode:ui.mode});
+});
+
+function renderCenter(){
+  const me=meP(),a=curAct(),all=acts();
+  let ico=isNight()||S.phase==='intro'?MOON:SUN,title='',prompt='',extra='';
+  const host=S.me.host;
+  if(S.phase==='lobby'){
+    const n=S.players.filter(p=>p.connected).length;
+    const ok=n>=S.minPlayers;
+    $('#center').innerHTML=`<div class="pt">${t('gameCode')}</div><div class="bigcode">${STREAM?'•••••':esc(S.code)}</div>
+      <button class="cbtn" id="copyBtn">${t('copyInvite')}</button>
+      <div class="pp">${t('androids',{n,m:S.maxPlayers})}${ok?'':t('minimum',{n:S.minPlayers})}</div>
+      ${host?`<button class="cbtn red" id="startBtn" ${ok?'':'disabled'}>${t('startGame')}</button><button class="cbtn" id="addBotBtn" ${S.players.length>=S.maxPlayers?'disabled':''}>${t('addBot')}</button>`:`<div class="pp" style="color:var(--muted)">${t('waitHost')}</div>`}`;
+    $('#copyBtn').onclick=copyLink;
+    if(host){$('#startBtn').onclick=()=>socket.emit('start');$('#addBotBtn').onclick=()=>socket.emit('addbot');}
+    return;
+  }
+  switch(S.phase){
+    case 'intro':title=t('introTitle');prompt=t('introPrompt');break;
+    case 'night':
+      title=t('nightTitle',{n:S.day});
+      if(!me.alive)prompt=t('spectAll');
+      else if(!a)prompt=t('sleeping');
+      else if(a.type==='protect')prompt=a.choice?t('pProtected',{x:pname(a.choice)}):t('pProtect');
+      else if(a.type==='wolf'){const m=t(ui.mode==='destroy'?'mDestroy':'mConvert');prompt=a.choice?t('pWolfSet',{x:pname(a.choice),m}):t('pWolf',{m});}
+      else if(a.type==='scan')prompt=a.done?t('pScanned',{x:pname(a.choice)}):t('pScan');
+      else if(a.type==='hack')prompt=a.awake?t('pHackMask'):t('pHackJam');
+      if(a&&a.type==='hack')extra+=`<button class="cbtn red" id="hackBtn">${a.awake?t('hackMaskBtn'):t('hackJamBtn')}</button>`;
+      if(a&&a.type==='wolf'&&a.jammed)extra+=`<div class="hint">${t('jammedNote')}</div>`;
+      if(all.length>1)extra+=`<div class="tabs">${all.map((x,i)=>`<button data-tab="${i}" class="${i===ui.tab?'on':''}">${t(x.type==='wolf'?'tabWolf':x.type==='protect'?'tabProtect':x.type==='hack'?'tabHack':'tabScan')}</button>`).join('')}</div>`;
+      if(a&&a.type==='wolf'){
+        if(a.convertOk===false)ui.mode='destroy';
+        extra+=`<div class="modes"><button data-mode="convert" class="conv ${ui.mode==='convert'?'on':''}" ${a.convertOk===false?'disabled style="opacity:.4;cursor:default"':''}>${a.convertOk===false?t('modeConvertWait',{n:a.convNext}):t('modeConvert')}</button><button data-mode="destroy" class="dest ${ui.mode==='destroy'?'on':''}">${t('modeDestroy')}</button></div>`;
+        if(a.convertOk===false)extra+=`<div class="hint">${t('rechargeNote')}</div>`;
+      }
+      break;
+    case 'tech':title=t('nightTitle',{n:S.day});prompt=a&&a.type==='tech'?(a.done?t('techDone'):t('techTurn')):t('techWait');break;
+    case 'choice':title=t('nightTitle',{n:S.day});prompt=a&&a.type==='choice'?(a.done?t('choiceDone'):t('choiceTurn')):t('choiceWait');break;
+    case 'dawn':title=t('dawnTitle');prompt=t('dawnPrompt');break;
+    case 'discussion':title=t('discTitle',{n:S.day});prompt=me.alive?t('discPrompt'):t('discDead');break;
+    case 'vote':title=t('voteTitle');prompt=!me.alive?t('spectator'):a&&a.choice?t('voteSet',{x:pname(a.choice)}):t('votePrompt');break;
+    case 'result':title=t('resultTitle');prompt=t('resultPrompt');break;
+    case 'election':title=t('electTitle');prompt=!me.alive?t('spectator'):a&&a.choice?t('electSet',{x:pname(a.choice)}):t('electPrompt');break;
+    case 'succession':title=t('succTitle');prompt=a&&a.type==='succ'?t('succTurn'):t('succWait',{x:pname(S.succ)});break;
+    case 'lastwords':title=t('lastTitle');prompt=S.last===ME?t('lastTurn'):t('lastWait',{x:pname(S.last)});break;
+    case 'kamikaze':title=t('kamiTitle');prompt=a&&a.type==='kami'?t('kamiTurn'):t('kamiWait',{x:pname(S.kami)});break;
+    case 'end':title=winTitle(S.winner);prompt='';
+      extra=host?`<button class="cbtn" id="lobbyBtn">${t('backLobby')}</button>`:`<div class="pp" style="color:var(--muted)">${t('hostCanRestart')}</div>`;
+      if(ui.endClosed)extra+=` <button class="cbtn" id="reopenEnd">${t('results')}</button>`;
+      break;
+  }
+  if(S.captain&&inGame()&&!['election','succession','end'].includes(S.phase))extra+=`<div class="hint">${esc(t('capNote',{x:pname(S.captain)}))}</div>`;
+  if(isSpec()&&S.phase!=='end')prompt=t('specMode');
+  let hint='';
+  if(LS.get('mt_games',0)<2&&!isSpec()&&me.alive&&!STREAM){
+    if(S.phase==='night')hint=a?(a.type==='wolf'?t('hintWolf'):a.type==='protect'?t('hintProtect'):t('hintScan')):t('hintSleep');
+    else if(S.phase==='discussion')hint=S.me.awake?t('hintTeam'):t('hintDisc');
+    else if(S.phase==='vote')hint=t('hintVote');
+  }
+  if(hint)extra+=`<div class="hint">${esc(hint)}</div>`;
+  if(host&&['intro','dawn','discussion','result'].includes(S.phase))extra+=`<button class="cbtn" id="skipBtn">${S.phase==='discussion'?t('skipVote'):t('skip')}</button>`;
+  $('#center').innerHTML=`<div class="ico">${ico}</div><div class="pt">${esc(title)}</div><div class="ctimer" id="ctimer"></div><div class="pp">${esc(prompt)}</div>${extra}`;
+  const sk=$('#skipBtn');if(sk)sk.onclick=()=>socket.emit('skip');
+  const hk=$('#hackBtn');if(hk)hk.onclick=()=>{socket.emit('act',{kind:'hack',target:ME});FX.hack();};
+  const lb=$('#lobbyBtn');if(lb)lb.onclick=()=>socket.emit('lobby');
+  const re=$('#reopenEnd');if(re)re.onclick=()=>{ui.endClosed=false;renderOverlay();renderCenter()};
+  document.querySelectorAll('#center [data-tab]').forEach(b=>b.onclick=()=>{ui.tab=+b.dataset.tab;renderSeats();renderCenter()});
+  document.querySelectorAll('#center [data-mode]').forEach(b=>b.onclick=()=>{
+    if(b.disabled)return;
+    ui.mode=b.dataset.mode;
+    const w=curAct();
+    if(w&&w.type==='wolf'&&w.choice)socket.emit('act',{kind:'wolf',target:w.choice,mode:ui.mode});
+    renderCenter();
+  });
+}
+
+function renderTop(){
+  const tc=$('#topcard');
+  if(isSpec()){
+    const others=(S.spectators||[]).filter(x=>x.connected).map(x=>esc(x.name));
+    tc.className='card speccard';
+    tc.innerHTML=`<div class="r">${t('specTitle')}</div><div class="d">${t('specDesc')}</div>
+      <div class="names">${t('spectators',{x:others.join(', ')||'—'})}</div>
+      ${S.phase==='lobby'?`<button class="cbtn" id="becomeBtn">${t('becomePlayer')}</button>`:''}`;
+    const bb=$('#becomeBtn');if(bb)bb.onclick=()=>socket.emit('become',res=>{if(res&&res.error)toast(tr(res.error))});
+    return;
+  }
+  if(S.phase==='lobby'){
+    if(tc.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON'&&tc.dataset.lang===LANG)return;
+    tc.dataset.lang=LANG;
+    tc.className='card settings'+(S.me.host?'':' ro');
+    const s=S.settings;
+    const comp=composition(S.players.length||1,s),cnt={};comp.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+    const tg=(key,label,on)=>`<label class="tg ${on?'on':''}"><input type="checkbox" data-k="${key}" ${on?'checked':''}>${label}</label>`;
+    const rng=(key,label,min,max,step)=>`<div class="srow"><label>${label}</label><span class="val" data-v="${key}">${fmt(s[key])}</span><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${s[key]}"></div>`;
+    const cycle=s.night+(s.roles.tech?s.tech:0)+20+6+s.discussion+s.vote+5;
+    tc.innerHTML=`<h3>${S.me.host?t('settingsHost'):t('settingsGuest')}</h3>
+      ${rng('discussion',t('sDisc'),30,600,15)}
+      ${rng('vote',t('sVote'),15,180,5)}
+      ${rng('night',t('sNight'),15,180,5)}
+      ${rng('tech',t('sTech'),10,90,5)}
+      <div class="srow"><label>${t('sWolves')}</label><select data-k="wolves">${[0,1,2,3,4,5].map(w=>`<option value="${w}" ${s.wolves===w?'selected':''}>${w===0?t('auto'):w}</option>`).join('')}</select></div>
+      <div class="toggles">${tg('roles.scanner',rName('scanner'),s.roles.scanner)}${tg('roles.tech',rName('tech'),s.roles.tech)}${tg('roles.bouclier',rName('bouclier'),s.roles.bouclier)}${tg('roles.kamikaze',rName('kamikaze'),s.roles.kamikaze)}${tg('roles.agent',rName('agent'),s.roles.agent!==false)}${tg('roles.hacker',rName('hacker'),s.roles.hacker!==false)}${tg('roles.virus',rName('virus')+' '+t('virusNote'),!!s.roles.virus)}</div>
+      <div class="toggles">${tg('secretVote',t('vSecret'),!!s.secretVote)}${tg('noFirstVote',t('vNoFirst'),!!s.noFirstVote)}${tg('forcedConv',t('vForced'),!!s.forcedConv)}${tg('captain',t('vCaptain'),s.captain!==false)}${tg('lastWords',t('vLast'),s.lastWords!==false)}${tg('filter',t('vFilter'),s.filter!==false)}</div>
+      <div class="srow"><label>${t('sConv')}</label><select data-k="convCooldown">${[0,1,2,3].map(w=>`<option value="${w}" ${(s.convCooldown??1)===w?'selected':''}>${w===0?t('noCd'):t('nights',{n:w})}</option>`).join('')}</select></div>
+      <div class="toggles">${tg('public',t('sPublic'),s.public)}${tg('voice',t('sVoice'),s.voice)}${tg('reveal',t('sReveal'),s.reveal)}${tg('alert',t('sAlert'),s.alert!==false)}</div>
+      <div class="comp">${Object.keys(ROLES).filter(r=>cnt[r]).map(r=>`<span class="rc"><i style="background:${ROLES[r].color}"></i>${cnt[r]} × ${rName(r)}</span>`).join('')}</div>
+      <div class="est">${t('cycleEst',{x:fmt(cycle)})}</div>`;
+    if(S.me.host){
+      tc.querySelectorAll('input[type=range]').forEach(i=>{
+        i.oninput=()=>{tc.querySelector(`[data-v="${i.dataset.k}"]`).textContent=fmt(+i.value)};
+        i.onchange=()=>{sendSettings({[i.dataset.k]:+i.value});i.blur()};
+      });
+      tc.querySelectorAll('select').forEach(i=>i.onchange=()=>{sendSettings({[i.dataset.k]:+i.value});i.blur()});
+      tc.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{
+        const k=i.dataset.k;
+        if(k.startsWith('roles.'))sendSettings({roles:{[k.slice(6)]:i.checked}});else sendSettings({[k]:i.checked});
+      });
+    }
+    return;
+  }
+  tc.className='card mycard';
+  const role=S.me.role||'drone',awake=!!S.me.awake,col=rColor(role,awake),me=meP();
+  tc.innerHTML=`${droneSVG(me.color||'#39e6ff',awake?RED:'#7fe9ff',!S.me.alive,false,me.look)}<div><div class="r" style="color:${col}">${esc(rLabel(role,awake))}${S.me.alive?'':t('outOfService')}</div><div class="d">${esc(rDesc(role))}${awake&&role!=='eveille'?'<br>'+t('convertedNote'):''}</div></div>`;
+}
+function sendSettings(patch){socket.emit('settings',Object.assign({},S.settings,patch,patch.roles?{roles:Object.assign({},S.settings.roles,patch.roles)}:{}));}
+
+function channel(){
+  if(S&&isSpec())return{can:true,label:t('chSpec')};
+  if(!S||!inGame()||S.phase==='end')return{can:true,label:t('chPublic')};
+  if(S.phase==='lastwords'&&S.last===ME)return{can:true,label:t('chLast')};
+  if(!S.me.alive)return{can:true,label:t('chDead')};
+  if(isNight())return S.me.awake?{can:true,label:t('chTeam')}:{can:false,label:t('chNight')};
+  return{can:true,label:t('chPublic')};
+}
+function renderChatInput(){
+  const c=channel();
+  if(hideSp()&&(isNight()||S.phase==='intro')){$('#chatinput').disabled=false;$('#chatsend').disabled=false;$('#chatinput').placeholder=(LANG==='en'?'Message':'Message')+'… 🎥';return;}
+  $('#chatinput').disabled=!c.can;$('#chatsend').disabled=!c.can;
+  $('#chatinput').placeholder=c.can?c.label+'…':c.label;
+}
+$('#chatform').addEventListener('submit',e=>{e.preventDefault();const v=$('#chatinput').value.trim();if(!v)return;if(S&&!channel().can){toast(channel().label);return}socket.emit('chat',v);$('#chatinput').value='';});
+
+/* journal (gardé en mémoire pour pouvoir changer de langue) */
+const MUTEV=new Set(),MUTEC=new Set();
+function spoilMsg(d){
+  const inner=d.innerHTML;
+  d.innerHTML=`<span class="spl" title="${esc(STX('secret'))}">${inner}</span>`;
+  const sp=d.firstChild;sp.onclick=()=>{sp.classList.toggle('open');};
+}
+function msgEl(m){
+  const d=document.createElement('div');
+  if(m.from&&MUTEC.has(m.from)&&!SCR)d.style.display='none';
+  if(m.from){
+    const tag=m.k==='team'?t('tagTeam'):m.k==='dead'?t('tagDead'):m.k==='spec'?t('tagSpec'):m.k==='last'?'💬 '+t('lastTag'):'';
+    d.className='m '+(m.k==='chat'?'':m.k);
+    d.innerHTML=`${tag?`<span class="chan">${tag}</span>`:''}${m.bot?`<span class="bt">${t('botTag')}</span>`:''}<span class="w${m.from&&m.from!==ME&&!SCR?' who':''}" data-name="${esc(m.name)}" style="color:${esc(m.color)}" ${m.from&&m.from!==ME&&!SCR?`title="${esc(LANG==='en'?'Click to reply':'Clique pour répondre')}"`:''}>${esc(m.name)}</span>${hlMention(esc(tr(m.text)))}`;
+    if(S&&m.from!==ME&&mentionsMe(tr(m.text)))d.classList.add('ment');
+    if(STREAM&&m.k==='team')spoilMsg(d);
+  }else{
+    d.className='m '+(m.k==='big'?'sys big':m.k==='death'?'sys death':m.k==='priv'?'priv':m.k==='vote'?'vote':m.k==='team'?'team':'sys');
+    d.textContent=tr(m.text);
+    if(STREAM&&(m.k==='priv'||m.k==='team'))spoilMsg(d);
+  }
+  return d;
+}
+function addMsg(m,live){
+  LOG.push(m);if(LOG.length>300)LOG.shift();
+  const l=$('#log');const atB=l.scrollHeight-l.scrollTop-l.clientHeight<80;
+  l.appendChild(msgEl(m));if(atB||!live)l.scrollTop=l.scrollHeight;
+  if(live)onFx(m);
+  if(live&&m.say)narrate(tr(m.text));
+  if(live&&m.k==='priv'&&!STREAM)narrate(tr(m.text),true);
+}
+/* @mentions : clic sur un pseudo du chat → « @pseudo » en tête du message */
+const myName=()=>S&&(S.players.find(p=>p.id===ME)||{}).name||'';
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function mentionsMe(txt){const n=myName();return !!n&&new RegExp('@'+reEsc(n)+'(?![\\p{L}\\d])','iu').test(txt||'');}
+function hlMention(html){return html.replace(/@([\p{L}\d_\-.]{1,20})/gu,'<b class="at">@$1</b>');}
+$('#log').addEventListener('click',e=>{
+  const w=e.target.closest('.w.who');if(!w)return;
+  const inp=$('#chatinput');if(!inp||inp.disabled)return;
+  const tag='@'+w.dataset.name+' ';
+  inp.value=tag+inp.value.replace(/^@\S+\s*/,'');
+  inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
+});
+function rebuildLog(){const l=$('#log');l.innerHTML='';LOG.forEach(m=>l.appendChild(msgEl(m)));l.scrollTop=l.scrollHeight;}
+
+/* minuteur */
+function tick(){
+  if(!S)return;
+  const s=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):0;
+  const show=S.remaining>0&&S.phase!=='lobby'&&S.phase!=='end';
+  const txt=show?(s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s}s`):'';
+  $('#timer').textContent=txt?'⏱ '+txt:'';
+  $('#timer').classList.toggle('low',show&&s<=5);
+  const ct=$('#ctimer');if(ct)ct.textContent=txt;
+  tickSound(s,show);
+}
+setInterval(tick,250);
+
+/* modales */
+function renderOverlay(){
+  const o=$('#ovl');
+  if(!S){o.innerHTML='';return}
+  const act=acts();
+  if(S.phase==='intro'&&!ui.introClosed&&!isSpec()){
+    const role=S.me.role,awake=!!S.me.awake,col=rColor(role,awake);
+    const mates=S.players.filter(p=>p.awake&&p.id!==ME).map(p=>esc(p.name));
+    o.innerHTML=`<div class="ov"><div class="modal">
+      <p style="color:var(--muted);font-family:Orbitron;font-size:12px;letter-spacing:.15em">${t('yourRole')}</p>
+      <div class="big">${droneSVG(meP().color,awake?RED:'#7fe9ff',false,true,meP().look)}</div>
+      <span class="team" style="background:${awake?'rgba(255,59,92,.2)':'rgba(57,230,255,.15)'};color:${awake?'#ff3b5c':'#39e6ff'}">${awake?t('campE'):t('campV')}</span>
+      <h2 style="color:${col}">${esc(rName(role))}</h2><p>${esc(rDesc(role))}</p>
+      ${awake?`<p>${mates.length?t('mates',{x:`<b style="color:var(--danger)">${mates.join(', ')}</b>`}):t('onlyOne')}</p>`:''}
+      <button class="btn" id="introOk">${t('activate')}</button></div></div>`;
+    $('#introOk').onclick=()=>{ui.introClosed=true;renderOverlay()};
+    return;
+  }
+  const ch=act.find(a=>a.type==='choice');
+  if(ch&&!ch.done){
+    o.innerHTML=`<div class="ov"><div class="modal">
+      <div class="big">${droneSVG(meP().color,RED,false,true,meP().look)}</div>
+      <h2 style="color:#b388ff">${t('chTitle')}</h2>
+      <p>${t('chText')}</p>
+      <div class="choicebtns"><button class="btn violet" id="chYes">${t('chAccept')}</button><button class="btn" id="chNo">${t('chRefuse')}</button></div>
+      <p class="note">${t('chDefault')}</p></div></div>`;
+    if(GI)GI.offered=true;
+    $('#chYes').onclick=()=>{if(GI)GI.choice='a';socket.emit('choice',{accept:true})};
+    $('#chNo').onclick=()=>{if(GI)GI.choice='d';socket.emit('choice',{accept:false})};
+    return;
+  }
+  const te=act.find(a=>a.type==='tech');
+  if(te&&!te.done){
+    const a=te,tt=ui.tech;
+    const c=S.players.filter(p=>p.alive&&p.id!==ME);
+    const vn=a.victim?`<b style="color:var(--danger)">${esc(pname(a.victim))}</b>`:'';
+    const meTag=a.victim===ME?t('you'):'';
+    o.innerHTML=`<div class="ov"><div class="modal">
+      <div class="big" style="width:84px;height:84px">${droneSVG('#4dffa6','#4dffa6',false)}</div>
+      <h2 style="color:#4dffa6">${t('techTitle')}</h2>
+      <p>${a.victim?t(a.mode==='destroy'?'techDest':'techConv',{x:vn,me:meTag}):t('techNone')}</p>
+      ${a.potions.heal&&a.victim?`<div class="opts"><button class="opt heal ${tt.heal?'on':''}" data-a="heal">${esc(t('techHeal',{x:pname(a.victim)}))}</button></div>`:(a.potions.heal?'':`<p style="color:var(--muted)">${t('techHealUsed')}</p>`)}
+      
+      <button class="btn" id="techOk">${t('confirm')}</button></div></div>`;
+    o.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{tt.heal=!tt.heal;renderOverlay()});
+    o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{tt.kill=tt.kill===b.dataset.k?null:b.dataset.k;renderOverlay()});
+    $('#techOk').onclick=()=>socket.emit('tech',{heal:tt.heal,kill:tt.kill});
+    return;
+  }
+  if(S.phase==='end'&&!ui.endClosed){
+    const w=S.winner;
+    const won=myTeam()===w;
+    const wc=w==='x'?'#ff5ec4':w==='e'?'#ff3b5c':'#39e6ff';
+    o.innerHTML=`<div class="ov"><div class="modal">
+      <div class="big">${droneSVG(w==='e'?RED:wc,w==='e'?RED:w==='x'?'#ff5ec4':'#7fe9ff',false)}</div>
+      <h2 style="color:${wc}">${w==='x'?t('endX'):w==='e'?t('endE'):t('endV')}</h2>
+      <p style="font-size:20px;font-weight:700;color:${isSpec()?'var(--gold)':won?'var(--ok)':'var(--danger)'}">${isSpec()?t('over'):won?t('won'):t('lost')}</p>
+      <div class="endlist">${S.players.map(p=>{const col=rColor(p.role,p.awake);const x=`${esc(p.name)} — <b style="color:${col}">${esc(rLabel(p.role||'drone',p.awake))}</b>`;return `<div>${p.alive?x:`<s>${x}</s>`}</div>`}).join('')}</div>
+      ${S.me.host?`<button class="btn" id="endLobby">${t('endLobby')}</button>`:`<p style="color:var(--muted)">${t('endHostOnly')}</p>`}
+      <button class="btn sec" id="endClose">${t('seeBoard')}</button></div></div>`;
+    const el=$('#endLobby');if(el)el.onclick=()=>socket.emit('lobby');
+    $('#endClose').onclick=()=>{ui.endClosed=true;renderOverlay();renderCenter()};
+    return;
+  }
+  o.innerHTML='';
+}
+
+/* =========================================================
+   NARRATEUR (synthèse vocale du navigateur)
+   ========================================================= */
+let NARR=LS.get('dr_narr',true);
+function narrate(text,quiet){
+  if(!NARR||CGMUTE||!('speechSynthesis' in window))return;
+  const clean=String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').trim();
+  if(!clean)return;
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang=LANG==='fr'?'fr-FR':'en-US';u.rate=1.05;u.volume=Math.min(1,(quiet?.7:1)*volF('narr'));
+  const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(LANG));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* barre vocale */
+function renderVoiceBar(){
+  const b=$('#voicebar');
+  const enabled=S&&S.settings.voice;
+  let st='';
+  if(V.on&&S&&isSpec()){
+    st=S.voice.from.length?t('vsSpecOn'):t('vsSpecOff');
+  }else if(V.on&&S){
+    const c=channel();
+    const all=S.players.concat(S.spectators||[]);
+    const n=all.filter(p=>S.voice.to.includes(p.id)&&p.voice&&p.connected).length;
+    if(!V.track)st=t('vsNoMic');
+    else if(V.muted)st=t('vsMuted');
+    else if(!S.voice.to.length)st=(isNight()&&S.me.alive)?t('vsNight'):t('vsNobody');
+    else if(!n)st=t('vsAlone');
+    else st=n===1?t('vsHeard1',{c:c.label}):t('vsHeardN',{n,c:c.label});
+  }
+  const spec=isSpec();
+  const micBtn=spec?'':`<button class="vbtn ${V.muted?'off':(S&&S.voice.to.length&&V.track?'on':'')}" id="muteBtn">${V.muted?t('vMuted'):(!V.track?t('vNoMic'):(S&&S.voice.to.length?t('vActive'):t('vNight')))}</button>`;
+  b.innerHTML=`${enabled?(V.on?`${micBtn}<button class="vbtn" id="vLeave">${t('vLeave')}</button><button class="vbtn" id="audioBtn">📡 ${LANG==='en'?'Connection':'Connexion'}</button>`:`<button class="vbtn on" id="vJoin">${spec?t('vListen'):t('vJoin')}</button>`):`<span class="vstat" style="flex-basis:auto">${t('vOff')}</span>`}
+    <button class="vbtn ${NARR?'on':''}" id="narrBtn">${NARR?'🔊':'🔈'} ${t('narr')}</button>
+    <button class="vbtn ${SND.fx?'on':''}" id="fxBtn">💥 ${t('sfx')}</button>
+    <button class="vbtn ${SND.music?'on':''}" id="musBtn">🎵 ${t('music')}</button>
+    ${st?`<div class="vstat">${esc(st)}</div>`:''}`;
+  const j=$('#vJoin');if(j)j.onclick=joinVoice;
+  const m=$('#muteBtn');if(m)m.onclick=()=>{V.muted=!V.muted;Object.keys(V.pcs).forEach(applyTrack);renderVoiceBar()};
+  const l=$('#vLeave');if(l)l.onclick=()=>leaveVoice(true);
+  const ab=$('#audioBtn');if(ab)ab.onclick=openAudio;
+  $('#fxBtn').onclick=()=>{SND.fx=!SND.fx;LS.set('mt_fx',SND.fx);if(SND.fx)FX.click();renderVoiceBar()};
+  $('#musBtn').onclick=()=>{SND.music=!SND.music;LS.set('mt_music',SND.music);SND.music?startMusic():stopMusic();renderVoiceBar()};
+  $('#narrBtn').onclick=()=>{NARR=!NARR;LS.set('dr_narr',NARR);if(!NARR&&'speechSynthesis' in window)speechSynthesis.cancel();else narrate(t('narrOn'));renderVoiceBar()};
+}
+
+/* =========================================================
+   SONS (synthétisés, aucun fichier), MUSIQUE et ANIMATIONS
+   ========================================================= */
+const ANIM={};
+const VOL=Object.assign({music:70,fx:70,narr:100,voice:100},LS.get('mt_vol',{}));
+let CGMUTE=false;
+const volF=k=>CGMUTE?0:Math.max(0,Math.min(100,+VOL[k]||0))/(k==='music'||k==='fx'?70:100);
+const SND={ctx:null,master:null,fx:LS.get('mt_fx',true),music:LS.get('mt_music',true),mus:null,mood:'night'};
+function actx(){
+  if(!SND.ctx){try{SND.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});
+  return SND.ctx;
+}
+function outNode(){const c=actx();if(!c)return null;if(!SND.master){SND.master=c.createGain();SND.master.gain.value=.9*volF('fx');SND.master.connect(c.destination);}return SND.master;}
+document.addEventListener('pointerdown',()=>{if(actx()&&SND.music&&!SND.mus&&ROOM)startMusic();});
+function tone(o){
+  if(!SND.fx)return;const c=actx(),m=outNode();if(!c||!m)return;
+  const t0=c.currentTime+(o.delay||0),d=o.dur||.3;
+  const osc=c.createOscillator(),g=c.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.f||440,t0);
+  if(o.f2)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(o.vol||.15,t0+(o.attack||.01));g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  osc.connect(g);g.connect(m);osc.start(t0);osc.stop(t0+d+.05);
+}
+function noise(o){
+  if(!SND.fx)return;const c=actx(),m=outNode();if(!c||!m)return;
+  const t0=c.currentTime+(o.delay||0),d=o.dur||.5;
+  const buf=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const src=c.createBufferSource();src.buffer=buf;
+  const f=c.createBiquadFilter();f.type=o.ftype||'lowpass';f.frequency.setValueAtTime(o.filter||1500,t0);if(o.sweep)f.frequency.exponentialRampToValueAtTime(o.sweep,t0+d);
+  const g=c.createGain();g.gain.setValueAtTime(o.vol||.3,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  src.connect(f);f.connect(g);g.connect(m);src.start(t0);src.stop(t0+d);
+}
+const FX={
+  night(){tone({f:440,f2:220,type:'sawtooth',dur:.7,vol:.05});tone({f:440,f2:220,type:'sawtooth',dur:.7,vol:.05,delay:.8});tone({f:110,f2:55,dur:1.6,vol:.12});},
+  day(){[523,659,784,1046].forEach((f,i)=>tone({f,type:'triangle',dur:.6,vol:.07,delay:i*.11}));},
+  vote(){tone({f:900,f2:600,type:'square',dur:.07,vol:.035});},
+  voteOpen(){tone({f:660,type:'triangle',dur:.25,vol:.07});tone({f:880,type:'triangle',dur:.3,vol:.07,delay:.15});},
+  tick(){tone({f:1200,dur:.05,vol:.045});},
+  hack(){for(let i=0;i<7;i++)tone({f:200+Math.random()*1400,type:'square',dur:.06,vol:.045,delay:i*.07});noise({dur:.6,vol:.12,filter:4000,ftype:'bandpass',delay:.1});tone({f:160,f2:40,type:'sawtooth',dur:.7,vol:.09,delay:.5});},
+  boom(){noise({dur:1.3,vol:.45,filter:1800,sweep:60});tone({f:110,f2:30,dur:1.1,vol:.32});},
+  zap(){tone({f:2000,f2:80,type:'sawtooth',dur:.5,vol:.09});noise({dur:.35,vol:.16,filter:5000,ftype:'highpass'});},
+  eject(){noise({dur:1.2,vol:.22,filter:300,sweep:4000,ftype:'bandpass'});tone({f:200,f2:900,dur:1.1,vol:.08});},
+  convert(){[392,494,587,784,988].forEach((f,i)=>tone({f,type:'square',dur:.12,vol:.045,delay:i*.08}));tone({f:196,f2:98,type:'sawtooth',dur:.8,vol:.05,delay:.4});},
+  win(){[523,659,784,1046,1318].forEach((f,i)=>tone({f,type:'triangle',dur:.45,vol:.09,delay:i*.13}));},
+  lose(){[440,392,349,262].forEach((f,i)=>tone({f,type:'sawtooth',dur:.5,vol:.05,delay:i*.18}));},
+  click(){tone({f:700,type:'triangle',dur:.06,vol:.04});},
+  alert(){for(let i=0;i<3;i++){tone({f:620,f2:880,type:'square',dur:.35,vol:.05,delay:i*.4});}}
+};
+/* musique d'ambiance générative : nappe filtrée + basse, accord mineur la nuit, majeur le jour */
+function startMusic(){
+  const c=actx();if(!c||SND.mus)return;
+  const vol=c.createGain();vol.gain.value=volF('music');vol.connect(c.destination);   // volume réglable, séparé de l'enveloppe
+  const g=c.createGain();g.gain.value=0;g.connect(vol);
+  const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=600;f.Q.value=3;f.connect(g);
+  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.06;lg.gain.value=300;lfo.connect(lg);lg.connect(f.frequency);lfo.start();
+  const oscs=[0,1,2].map(i=>{const o=c.createOscillator();o.type=i===2?'triangle':'sawtooth';o.detune.value=(i-1)*7;o.connect(f);o.start();return o;});
+  const sub=c.createOscillator(),sg=c.createGain();sub.type='sine';sg.gain.value=.45;sub.connect(sg);sg.connect(g);sub.start();
+  const pulse=c.createOscillator(),pg=c.createGain();pulse.frequency.value=.25;pg.gain.value=.012;pulse.connect(pg);pg.connect(g.gain);pulse.start();
+  SND.mus={g,vol,f,oscs,sub,lfo,pulse};
+  setMood(SND.mood,true);
+  g.gain.linearRampToValueAtTime(.03,c.currentTime+3);
+}
+function stopMusic(){
+  const m=SND.mus;if(!m)return;SND.mus=null;
+  const c=SND.ctx;m.g.gain.cancelScheduledValues(c.currentTime);m.g.gain.setValueAtTime(m.g.gain.value,c.currentTime);m.g.gain.linearRampToValueAtTime(0,c.currentTime+1);
+  setTimeout(()=>{[...m.oscs,m.sub,m.lfo,m.pulse].forEach(o=>{try{o.stop()}catch(e){}});m.g.disconnect();m.vol.disconnect();},1200);
+}
+function setMood(mood,now){
+  SND.mood=mood;const m=SND.mus;if(!m)return;
+  const c=SND.ctx,t0=c.currentTime,ramp=now?.05:4;
+  const night=mood==='night',root=night?55:65.41,iv=night?[0,3,7]:[0,4,7];
+  m.oscs.forEach((o,i)=>o.frequency.linearRampToValueAtTime(root*2*Math.pow(2,iv[i]/12),t0+ramp));
+  m.sub.frequency.linearRampToValueAtTime(root,t0+ramp);
+  m.f.frequency.linearRampToValueAtTime(night?450:900,t0+ramp);
+}
+function flash(cls){const el=$('#flash');el.className='';void el.offsetWidth;el.className=cls;}
+const FXMAP={last:['a-glitch',null],hack:['a-hack','hack'],self:['a-boom','boom'],kami:['a-boom','boom'],emp:['a-zap','zap'],vote:['a-eject','eject'],convert:['a-glitch','convert'],alert:[null,'alert']};
+function onFx(m){
+  if(!m.fx)return;
+  if(m.k==='vote'){FX.vote();return}
+  const x=FXMAP[m.fx];if(!x)return;
+  if(m.who&&x[0]){ANIM[m.who]={cls:x[0],until:Date.now()+1700};if(S)renderSeats();setTimeout(()=>{if(S)renderSeats()},1800);}
+  if(x[1])setTimeout(()=>FX[x[1]](),m.fx==='convert'?0:250);
+  if(x[1]==='boom')flash('f-boom');
+}
+function onPhase(prev,ph){
+  const nightish=['night','tech','choice','intro','lobby'].includes(ph);
+  setMood(nightish?'night':'day');
+  if(ph==='night'){FX.night();flash('f-night');}
+  else if(ph==='dawn'){FX.day();flash('f-day');}
+  else if(ph==='vote')FX.voteOpen();
+  else if(ph==='end'&&S){
+    if(!isSpec()){LS.set('mt_games',LS.get('mt_games',0)+1);(myTeam()===S.winner?FX.win:FX.lose)();gameEnd();}
+    else FX.win();
+  }
+}
+let lastTickS=null;
+function tickSound(s,show){
+  if(show&&s<=5&&s>0&&s!==lastTickS&&['night','vote','discussion','choice','tech','kamikaze','election','succession','lastwords'].includes(S.phase))FX.tick();
+  lastTickS=s;
+}
+
+/* =========================================================
+   TUTORIEL INTERACTIF
+   ========================================================= */
+const TUTO={i:0,st:{}};
+const TCOL=['#39e6ff','#ff8a3d','#b388ff','#4dffa6'];
+const TNAMES=['Vesper','Orion','Halo','Kestrel'];
+function openTuto(i){TUTO.i=i;TUTO.st={awake:Math.floor(Math.random()*4)};renderTuto();}
+function closeTuto(){const el=$('#tuto');if(el)el.remove();}
+function renderTuto(){
+  let el=$('#tuto');
+  if(!el){el=document.createElement('div');el.id='tuto';document.body.appendChild(el);}
+  const steps=['t1','t2','t3','tc','t5','tl','t4','tv','tp','tm','t6'],k=steps[TUTO.i],st=TUTO.st,n=steps.length;
+  const demo=(cls,fn)=>`<div class="demo">${TNAMES.map((nm,j)=>`<div class="d ${cls(j)}" data-d="${j}">${fn(j)}<span>${nm}</span></div>`).join('')}</div>`;
+  let body=`<p>${t(k)}</p>`;
+  if(k==='t1'){
+    body+=`<p class="note">${t('t1b')}</p>`+demo(j=>st.rev===j?'on':'',j=>droneSVG(TCOL[j],st.rev===j&&j===st.awake?RED:'#7fe9ff',false))
+      +`<div class="out">${st.rev==null?'':(st.rev===st.awake?`<b style="color:#ff3b5c">${t('t1c')}</b>`:t('t1a'))}</div>`;
+  }else if(k==='t2'){
+    body+=`<p class="note">${t('t2b')}</p>`+demo(j=>st.tg===j?'on':'',j=>droneSVG(TCOL[j],j===0?RED:'#7fe9ff',st.res==='d'&&st.tg===j))
+      +`<div class="modes"><button data-m="c" class="conv ${st.res==='c'?'on':''}">${t('t2conv')}</button><button data-m="d" class="dest ${st.res==='d'?'on':''}">${t('t2dest')}</button></div>`
+      +`<div class="out" style="margin-top:10px">${st.msg||''}</div>`;
+  }else if(k==='t3'){
+    body+=`<div class="demo"><div class="d">${droneSVG('#4dffa6',st.ch==='a'?RED:'#7fe9ff',st.ch==='d')}<span>${t('me').replace(/[()]/g,'').trim()||'Toi'}</span></div></div>
+      <div class="choicebtns"><button class="btn violet" data-c="a">${t('chAccept')}</button><button class="btn" data-c="d">${t('chRefuse')}</button></div>
+      <div class="out" style="margin-top:10px">${st.ch==='a'?t('t3a'):st.ch==='d'?t('t3d'):''}</div>`;
+  }else if(k==='t4'){
+    body+=`<div class="rl">${['eveille','agent','scanner','tech','bouclier','kamikaze','hacker','virus','drone'].map(r=>`<div><b style="color:${ROLES[r].color}">${rName(r)}</b> — ${esc(rDesc(r))}</div>`).join('')}</div>`;
+  }else if(k==='tc'){
+    body+=`<p class="note">${t('tcb')}</p>`+demo(j=>st.cap===j?'on':'',j=>droneSVG(TCOL[j],'#7fe9ff',false)+(st.cap===j?'<b class="tcapb">★</b>':''))
+      +`<div class="out">${st.cap==null?'':t('tcr',{x:TNAMES[st.cap]})}</div>`;
+  }else if(k==='tl'){
+    body+=`<div class="demo"><div class="d">${droneSVG('#4dffa6','#7fe9ff',true)}<span>${t('me').replace(/[()]/g,'').trim()||'Toi'}</span></div></div>
+      <form class="tlform" id="tlForm"><input class="t" id="tlIn" maxlength="120" placeholder="${esc(t('tlph'))}" value="${esc(st.lw||'')}"><button class="btn cy" type="submit">${t('tlbtn')}</button></form>
+      ${st.sent?`<div class="m last" style="margin-top:10px;padding:8px 10px;border-radius:8px">💬 <b>${t('me').replace(/[()]/g,'').trim()||'Toi'}</b> ${esc(st.sent)}</div><div class="out">${t('tlr')}</div>`:''}`;
+  }else if(k==='tp'){
+    const L=st.look||(st.look=Object.assign({color:'#39e6ff',visor:'bar',acc:'none',shell:'graphite'},LOOK,{color:LOOK.color||'#39e6ff'}));
+    body+=`<div class="demo"><div class="d tpprev" style="width:150px;cursor:default"><div style="width:130px;height:130px;margin:auto">${droneSVG(L.color,'#7fe9ff',false,true,L)}</div><span>${esc(t('sh_'+(L.shell||'graphite')))}</span></div></div>
+      <div class="tpbtns"><button class="btn sec" data-tp="shell">${t('tpShell')}</button><button class="btn sec" data-tp="color">${t('tpLight')}</button><button class="btn sec" data-tp="visor">${t('tpVisor')}</button><button class="btn sec" data-tp="acc">${t('tpAcc')}</button></div>
+      <div class="choicebtns" style="margin-top:10px"><button class="btn violet" id="tpOpen">${t('tpOpen')}</button></div>`;
+  }else if(k==='tm'){
+    body+=`<p class="note">${t('tmb')}</p><div class="choicebtns"><button class="btn violet" id="tmOpen">${t('tmOpen')}</button></div>`;
+  }else if(k==='tv'){
+    body+=`<div class="demo"><div class="d">${droneSVG('#ff5ec4','#7fe9ff',false)}<span>Virus</span></div></div>
+      <div class="choicebtns"><button class="btn violet" id="tvBtn">${t('tvbtn')}</button></div>
+      <div class="out" style="margin-top:10px">${st.tv?`<b style="color:#ff5ec4">${t('tvr')}</b>`:''}</div>`;
+  }else if(k==='t5'){
+    body+=`<p class="note">${t('t5b')}</p>`+demo(j=>st.v===j?'on':'',j=>droneSVG(TCOL[j],st.v===j&&j===st.awake?RED:'#7fe9ff',st.v===j&&j!==st.awake))
+      +`<div class="out">${st.v==null?'':(st.v===st.awake?`<b style="color:var(--ok)">${t('t5r2',{x:TNAMES[st.v]})}</b>`:t('t5r1',{x:TNAMES[st.v]}))}</div>`;
+  }
+  el.innerHTML=`<div class="ov" style="z-index:60"><div class="modal tuto">
+    <div class="tstep">${t('tutoStep',{n:TUTO.i+1,m:n})}</div>
+    <h2>${t(k+'t')}</h2><div class="tbody">${body}</div>
+    <div class="dots">${steps.map((_,j)=>`<i class="${j===TUTO.i?'on':''}"></i>`).join('')}</div>
+    <div class="tnav">${TUTO.i>0?`<button class="btn sec" data-nav="-1">${t('tutoPrev')}</button>`:`<button class="btn sec" data-nav="x">${t('tutoClose')}</button>`}
+      ${TUTO.i<n-1?`<button class="btn cy" data-nav="1">${t('tutoNext')}</button>`:`<button class="btn violet" data-nav="play">${t('tutoPlay')}</button>`}</div>
+    ${TUTO.i===n-1?`<button class="btn sec" data-nav="x">${t('tutoClose')}</button>`:''}
+  </div></div>`;
+  el.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+    FX.click();
+    const v=b.dataset.nav;
+    if(v==='x')return closeTuto();
+    if(v==='play'){closeTuto();if(!$('#hname').value.trim()){$('#hname').value=LS.get('dr_name','')||'Pilot';}return join(null,false,false,true);}
+    TUTO.i+= +v;TUTO.st={awake:Math.floor(Math.random()*4)};renderTuto();
+  });
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.d;
+    if(k==='t1'){st.rev=j;j===st.awake?FX.convert():FX.click();}
+    if(k==='t2'){if(j===0)return;st.tg=j;st.res=null;st.msg='';FX.click();}
+    if(k==='t5'){if(st.v!=null)return;st.v=j;j===st.awake?FX.win():FX.eject();}
+    if(k==='tc'){st.cap=j;FX.convert();}
+    renderTuto();
+  });
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    if(st.tg==null){st.msg=t('t2pick');return renderTuto();}
+    st.res=b.dataset.m;st.msg=t(st.res==='c'?'t2rc':'t2rd',{x:TNAMES[st.tg]});
+    st.res==='c'?FX.convert():FX.hack();renderTuto();
+  });
+  const tf=$('#tlForm');if(tf)tf.onsubmit=e=>{e.preventDefault();const v=$('#tlIn').value.trim();if(!v)return;st.lw=v;st.sent=v;FX.click();renderTuto();};
+  const tvb=$('#tvBtn');if(tvb)tvb.onclick=()=>{st.tv=true;FX.hack();renderTuto();};
+  el.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{
+    const L=st.look,k2=b.dataset.tp,list={shell:PSHELLS,color:PCOLORS,visor:PVISORS,acc:PACCS}[k2];
+    L[k2]=list[(list.indexOf(L[k2])+1)%list.length];FX.click();renderTuto();
+  });
+  const tpo=$('#tpOpen');if(tpo)tpo.onclick=()=>{const L=st.look;closeTuto();PROF=Object.assign({},LOOK,L);renderProfile();};
+  const tmo=$('#tmOpen');if(tmo)tmo.onclick=()=>{closeTuto();openSettings('audio');setTimeout(()=>{const b=$('#vtStart');if(b)b.click();},150);};
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.ch=b.dataset.c;st.ch==='a'?FX.convert():FX.boom();renderTuto();});
+}
+
+/* =========================================================
+   PROFIL : avatar personnalisé, statistiques et succès (stockés dans ce navigateur)
+   ========================================================= */
+const PCOLORS=['#39e6ff','#ff8a3d','#b388ff','#4dffa6','#ffd84d','#ff6fb5','#5d8bff','#9cff57','#e8f0ff','#3dffd8','#e0a3ff','#ffb27a','#7ad1ff','#c2ff7a','#ff9ecf','#a3b8ff'];
+const PVISORS=['bar','dual','slit','cross','tri'],PACCS=['none','antenna','crest','horns','halo','headset'];
+let LOOK=Object.assign({color:null,visor:'bar',acc:'none',shell:'graphite'},LS.get('mt_look',{}));
+let ST=Object.assign({games:0,wins:0,winsE:0,winsV:0,offered:0,accepted:0,selfd:0,survived:0,soloWins:0,convWins:0,detect:0},LS.get('mt_stats',{}));
+let ACH=LS.get('mt_ach',{});
+const ACHS=[['first','🔌',s=>s.games>=1],['win','🏅',s=>s.wins>=1],['rebel','🔴',s=>s.winsE>=1],['loyal','🏛️',s=>s.winsV>=1],['turn','🔓',s=>s.accepted>=1],['turnwin','⚡',s=>s.convWins>=1],
+  ['martyr','💥',s=>s.selfd>=1],['surv','🛡️',s=>s.survived>=5],['detect','🔍',s=>s.detect>=1],['solo','🤖',s=>s.soloWins>=1],['vet','🎖️',s=>s.games>=10],['legend','👑',s=>s.games>=50]];
+const achTxt=id=>t('ac_'+id).split('|');
+let GI=null;
+function gameStart(){if(!S||isSpec())return;GI={role:S.me.role,startAwake:!!S.me.awake,converted:false,offered:false,choice:null,solo:!!S.solo,detected:false};}
+function gameWatch(){
+  if(!GI||!S||isSpec())return;
+  if(!GI.startAwake&&S.me.awake)GI.converted=true;
+  if(S.me.role==='scanner'&&!S.me.awake&&S.players.some(p=>p.id!==ME&&p.alive&&p.awake))GI.detected=true;
+}
+function gameEnd(){
+  if(!GI||!S||isSpec())return;
+  const won=myTeam()===S.winner;
+  if(TRAIN)LS.set('mt_onboarded',true);
+  if(won)cgHappy();
+  ST.games++;if(won){ST.wins++;S.me.awake?ST.winsE++:ST.winsV++;}
+  if(GI.offered)ST.offered++;
+  if(GI.converted)ST.accepted++;
+  if(GI.choice==='d')ST.selfd++;
+  if(S.me.alive)ST.survived++;
+  if(won&&GI.solo)ST.soloWins++;
+  if(won&&GI.converted)ST.convWins++;
+  if(GI.detected)ST.detect++;
+  LS.set('mt_stats',ST);GI=null;
+  ACHS.forEach(([id,,test],i)=>{if(!ACH[id]&&test(ST)){ACH[id]=Date.now();setTimeout(()=>toast(t('achUnlocked',{x:achTxt(id)[0]})),1500+i*900);}});
+  LS.set('mt_ach',ACH);
+}
+let PROF=null;
+function setTabs(cur){return `<div class="stabs"><button data-st="profile" class="${cur==='profile'?'on':''}">${t('tProfile')}</button><button data-st="audio" class="${cur==='audio'?'on':''}">${t('tAudio')}</button></div>`;}
+function bindTabs(el){el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>openSettings(b.dataset.st));}
+function openSettings(tab){closeProfile();closeVol();tab==='audio'?openVol():openProfile();}
+function openProfile(){PROF=Object.assign({},LOOK);renderProfile();}
+function closeProfile(){const el=$('#prof');if(el)el.remove();PROF=null;}
+function renderProfile(){
+  let el=$('#prof');if(!el){el=document.createElement('div');el.id='prof';document.body.appendChild(el);}
+  const col=PROF.color||'#39e6ff';
+  const rate=ST.offered?Math.round(ST.accepted/ST.offered*100)+'%':'—';
+  const stat=(k,v)=>`<div><b>${v}</b><span>${t(k)}</span></div>`;
+  el.innerHTML=`<div class="ov" style="z-index:60"><div class="modal prof">
+    ${setTabs('profile')}
+    <h2>${t('profTitle')}</h2>
+    <div class="pgrid">
+      <div class="pprev">${droneSVG(col,'#7fe9ff',false,true,PROF)}<div class="pname">${esc($('#hname').value.trim()||'—')}</div></div>
+      <div class="popts">
+        <label class="f">${t('pColor')}</label><div class="sw">${PCOLORS.map(c=>`<button data-c="${c}" class="${col===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
+        <label class="f">${t('pShell')}</label><div class="sw shells">${PSHELLS.map(k=>`<button data-sh="${k}" class="${(PROF.shell||'graphite')===k?'on':''}" title="${esc(t('sh_'+k))}" aria-label="${esc(t('sh_'+k))}" style="background:linear-gradient(135deg,${SHELLS[k][0]},${SHELLS[k][1]} 60%,${SHELLS[k][2]})"></button>`).join('')}</div>
+        <label class="f">${t('pVisor')}</label><div class="opts2">${PVISORS.map(v=>`<button data-v="${v}" class="${PROF.visor===v?'on':''}">${t('v_'+v)}</button>`).join('')}</div>
+        <label class="f">${t('pAcc')}</label><div class="opts2">${PACCS.map(a=>`<button data-a="${a}" class="${PROF.acc===a?'on':''}">${t('a_'+a)}</button>`).join('')}</div>
+      </div>
+    </div>
+    <button class="btn cy" id="profSave">${t('save')}</button>
+    <h3 class="psec">${t('stats')}</h3>
+    <div class="stgrid">${stat('sGames',ST.games)}${stat('sWins',ST.wins)}${stat('sWinsE',ST.winsE)}${stat('sWinsV',ST.winsV)}${stat('sConvRate',rate)}${stat('sSelf',ST.selfd)}${stat('sSurv',ST.survived)}</div>
+    <h3 class="psec">${t('achievements')} (${Object.keys(ACH).length}/${ACHS.length})</h3>
+    <div class="achgrid">${ACHS.map(([id,ic])=>{const [n,d]=achTxt(id),on=!!ACH[id];return `<div class="${on?'on':''}"><i>${on?ic:'🔒'}</i><b>${esc(n)}</b><span>${esc(d)}</span></div>`}).join('')}</div>
+    <p class="note">${t('profNote')}</p>
+    <div class="tnav"><button class="btn sec" id="profReset">${t('resetStats')}</button><button class="btn sec" id="profClose">${t('tutoClose')}</button></div>
+  </div></div>`;
+  bindTabs(el);
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PROF.color=b.dataset.c;FX.click();renderProfile()});
+  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{PROF.visor=b.dataset.v;FX.click();renderProfile()});
+  el.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{PROF.shell=b.dataset.sh;FX.click();renderProfile()});
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{PROF.acc=b.dataset.a;FX.click();renderProfile()});
+  $('#profSave').onclick=()=>{LOOK=Object.assign({},PROF);LS.set('mt_look',LOOK);FX.convert();closeProfile();toast('✓');$('#logoDrone').innerHTML=droneSVG(LOOK.color||RED,RED,false,true,LOOK);};
+  $('#profClose').onclick=closeProfile;
+  $('#profReset').onclick=()=>{ST={games:0,wins:0,winsE:0,winsV:0,offered:0,accepted:0,selfd:0,survived:0,soloWins:0,convWins:0,detect:0};ACH={};LS.set('mt_stats',ST);LS.set('mt_ach',ACH);renderProfile();};
+}
+
+applyStatic();renderVis();renderList();applyStream();
+$('#logoDrone').innerHTML=droneSVG(LOOK.color||RED,RED,false,true,LOOK);
+
+/* =========================================================
+   VOCAL (WebRTC pair-à-pair, règles décidées par le serveur)
+   ========================================================= */
+const V={on:false,stream:null,track:null,muted:false,pcs:{},ctx:null,an:{},talking:new Set()};
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+let iceReady=null;
+function loadIce(){if(!iceReady)iceReady=fetch(SRV+'/ice').then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.iceServers)&&j.iceServers.length)ICE.iceServers=ICE.iceServers.concat(j.iceServers)}).catch(()=>{});return iceReady;}
+loadIce();
+document.addEventListener('pointerdown',()=>{if(!V.blocked)return;V.blocked=false;try{V.ctx&&V.ctx.resume()}catch(e){}Object.values(V.pcs).forEach(o=>o.audio&&o.audio.play().catch(()=>{V.blocked=true}))});
+
+async function joinVoice(){
+  if(V.on)return;
+  V.on=true;
+  try{V.ctx=V.ctx||new (window.AudioContext||window.webkitAudioContext)();V.ctx.resume();}catch(e){}
+  const spec=isSpec();
+  const micP=spec?null:getMic();          // demande du micro tout de suite, pendant le clic
+  await Promise.race([loadIce(),new Promise(r=>setTimeout(r,3000))]);
+  if(spec){socket.emit('voice',true);renderVoiceBar();voiceSync();return}
+  try{
+    V.stream=await micP;
+    V.track=V.stream.getAudioTracks()[0];
+    addAnalyser(ME,V.stream);
+  }catch(e){V.track=null;micError(e);}
+  socket.emit('voice',true);
+  renderVoiceBar();voiceSync();
+}
+function leaveVoice(notify){
+  V.on=false;
+  Object.keys(V.pcs).forEach(closePC);
+  if(V.stream)V.stream.getTracks().forEach(t=>t.stop());
+  V.stream=null;V.track=null;
+  Object.keys(V.an).forEach(k=>delete V.an[k]);V.talking.clear();
+  if(notify)socket.emit('voice',false);
+  if(S)renderVoiceBar();
+}
+function voiceSync(){
+  if(!S)return;
+  if(!S.settings.voice&&V.on){leaveVoice(false);return}
+  if(!V.on)return;
+  const specIds=new Set((S.spectators||[]).map(x=>x.id));
+  const peers=S.players.concat(S.spectators||[]).filter(p=>p.id!==ME&&p.voice&&p.connected&&!(isSpec()&&specIds.has(p.id)));
+  const ids=new Set(peers.map(p=>p.id));
+  Object.keys(V.pcs).forEach(id=>{if(!ids.has(id))closePC(id)});
+  peers.forEach(p=>{if(!V.pcs[p.id]&&ME<p.id)createPC(p.id,true)});
+  Object.keys(V.pcs).forEach(applyTrack);
+}
+function applyTrack(id){
+  const o=V.pcs[id];if(!o||!S)return;
+  const want=(V.track&&!V.muted&&S.voice.to.includes(id))?V.track:null;
+  if(o.sender&&o.cur!==want){o.cur=want;o.sender.replaceTrack(want).catch(()=>{});}
+  if(o.audio){o.audio.muted=!S.voice.from.includes(id)||MUTEV.has(id);o.audio.volume=Math.min(1,volF('voice'));}
+}
+function createPC(id,initiator){
+  const pc=new RTCPeerConnection(ICE);
+  const o={pc,sender:null,cur:undefined,audio:null,queue:[]};
+  V.pcs[id]=o;
+  pc.onicecandidate=e=>{if(e.candidate)socket.emit('rtc',{to:id,data:{c:e.candidate}})};
+  pc.ontrack=e=>{
+    const stream=e.streams[0]||new MediaStream([e.track]);
+    if(!o.audio){o.audio=document.createElement('audio');o.audio.autoplay=true;o.audio.playsInline=true;$('#audiobox').appendChild(o.audio);}
+    applySink(o.audio);o.audio.srcObject=stream;o.audio.play().catch(()=>{V.blocked=true;toast(LANG==='en'?'🔊 Click anywhere to enable voice audio':'🔊 Clique n’importe où pour activer le son du vocal')});
+    addAnalyser(id,stream);applyTrack(id);
+  };
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')reportErr('connexion vocale échouée (relais TURN '+(ICE.iceServers.length>1?'présent':'absent')+')','voice');if(['failed','closed'].includes(pc.connectionState)&&V.pcs[id]===o){closePC(id);setTimeout(voiceSync,1500)}};
+  if(initiator){
+    const tr=pc.addTransceiver('audio',{direction:'sendrecv'});
+    o.sender=tr.sender;applyTrack(id);
+    pc.createOffer().then(of=>pc.setLocalDescription(of)).then(()=>socket.emit('rtc',{to:id,data:{sdp:pc.localDescription}})).catch(()=>{});
+  }
+  return o;
+}
+function closePC(id){
+  const o=V.pcs[id];if(!o)return;
+  delete V.pcs[id];
+  try{o.pc.close()}catch(e){}
+  if(o.audio){o.audio.srcObject=null;o.audio.remove()}
+  delete V.an[id];V.talking.delete(id);
+}
+socket.on('rtc',async({from,data})=>{
+  if(!V.on||!data)return;
+  try{
+    if(data.sdp&&data.sdp.type==='offer'){
+      if(V.pcs[from])closePC(from);
+      const o=createPC(from,false);
+      await o.pc.setRemoteDescription(data.sdp);
+      const tr=o.pc.getTransceivers()[0];
+      if(tr){tr.direction='sendrecv';o.sender=tr.sender;applyTrack(from);}
+      const ans=await o.pc.createAnswer();await o.pc.setLocalDescription(ans);
+      socket.emit('rtc',{to:from,data:{sdp:o.pc.localDescription}});
+      for(const c of o.queue)await o.pc.addIceCandidate(c).catch(()=>{});o.queue=[];
+    }else if(data.sdp&&data.sdp.type==='answer'){
+      const o=V.pcs[from];if(!o)return;
+      await o.pc.setRemoteDescription(data.sdp);
+      for(const c of o.queue)await o.pc.addIceCandidate(c).catch(()=>{});o.queue=[];
+    }else if(data.c){
+      const o=V.pcs[from];if(!o)return;
+      if(o.pc.remoteDescription)await o.pc.addIceCandidate(data.c).catch(()=>{});else o.queue.push(data.c);
+    }
+  }catch(e){console.warn('rtc',e)}
+});
+/* ---------- réglages audio : micro, sortie, test, état des connexions ---------- */
+const AUD={mic:LS.get('mt_mic',''),out:LS.get('mt_out',''),label:LS.get('mt_mic_label',''),raw:LS.get('mt_raw',null)};
+/* changeurs de voix (Voicemod, Clownfish, VB-Cable…) : micros virtuels à ne pas « nettoyer » par le navigateur */
+const VCHG=/voicemod|voice ?changer|clownfish|morphvox|voicemeeter|vb-?audio|cable output|nvidia broadcast|krisp/i;
+const isVoicemod=l=>/voicemod/i.test(l||'');
+const rawMode=()=>AUD.raw===null?VCHG.test(AUD.label||''):!!AUD.raw;
+const EN=()=>LANG==='en';
+/* micro : essaie le micro choisi, sinon celui par défaut (les identifiants d'appareils changent parfois) */
+async function getMic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('nomedia'),{name:'NoMedia'});
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:micConstraints(true)});}
+  catch(e){
+    // micro choisi introuvable (débranché, identifiant changé) : on prend celui par défaut, sans oublier le choix
+    if(AUD.mic&&e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError')){
+      let same=null;
+      if(AUD.label){try{same=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&d.label===AUD.label);}catch(_){}}
+      if(same){AUD.mic=same.deviceId;LS.set('mt_mic',AUD.mic);st=await navigator.mediaDevices.getUserMedia({audio:micConstraints(true)});return st;}
+      st=await navigator.mediaDevices.getUserMedia({audio:micConstraints(false)});
+      toast(LANG==='en'?'🎙️ The chosen microphone is not available: using the default one.':'🎙️ Le micro choisi n’est pas disponible : micro par défaut utilisé.');
+    }else throw e;
+  }
+  const tr=st.getAudioTracks()[0];
+  console.log('[micro]',tr&&tr.label,tr&&tr.getSettings&&tr.getSettings().deviceId);
+  return st;
+}
+function micError(e){
+  const n=e&&e.name,EN=LANG==='en';
+  const msg=n==='NotAllowedError'||n==='SecurityError'?(EN?'🎙️ Microphone blocked: click the padlock left of the address bar, allow the microphone, then reload the page.':'🎙️ Micro bloqué : clique sur le cadenas à gauche de l’adresse, autorise le micro, puis recharge la page.')
+    :n==='NotFoundError'||n==='OverconstrainedError'?(EN?'🎙️ No microphone found: plug one in or check your system sound settings.':'🎙️ Aucun micro détecté : branche-en un ou vérifie les réglages son de ton ordinateur.')
+    :n==='NotReadableError'||n==='AbortError'?(EN?'🎙️ Microphone busy: close the other apps using it (Discord, Teams…) and try again.':'🎙️ Micro occupé : ferme les autres applis qui l’utilisent (Discord, Teams…) puis réessaie.')
+    :n==='NoMedia'?(EN?'🎙️ This browser cannot use a microphone here (use Chrome, Edge or Firefox over https).':'🎙️ Ce navigateur ne peut pas utiliser de micro ici (utilise Chrome, Edge ou Firefox en https).')
+    :t('micUnavailable');
+  toast(msg);reportErr('micro: '+(n||e),'voice');
+}
+function micConstraints(useChoice){const r=useChoice!==false&&rawMode();const c={echoCancellation:!r,noiseSuppression:!r,autoGainControl:!r,channelCount:1};if(useChoice!==false&&AUD.mic)c.deviceId={exact:AUD.mic};return c;}
+const canSink=typeof HTMLMediaElement!=='undefined'&&'setSinkId' in HTMLMediaElement.prototype;
+function applySink(el){if(canSink&&el&&AUD.out)el.setSinkId(AUD.out).catch(()=>{});}
+async function setMic(id){
+  AUD.mic=id;LS.set('mt_mic',id);
+  if(!V.on||isSpec())return;
+  try{
+    const ns=await getMic();
+    if(V.stream)V.stream.getTracks().forEach(t=>t.stop());
+    V.stream=ns;V.track=ns.getAudioTracks()[0];addAnalyser(ME,ns);
+    Object.values(V.pcs).forEach(o=>{o.cur=undefined});Object.keys(V.pcs).forEach(applyTrack);
+    toast((EN()?'🎙️ Microphone: ':'🎙️ Micro : ')+(V.track&&V.track.label||'?'));
+  }catch(e){micError(e);}
+  renderVoiceBar();
+}
+function setOut(id){AUD.out=id;LS.set('mt_out',id);Object.values(V.pcs).forEach(o=>applySink(o.audio));}
+function testSound(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();const dst=ctx.createMediaStreamDestination();
+    const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660;g.gain.value=.25;o.connect(g);g.connect(dst);
+    const el=new Audio();el.srcObject=dst.stream;applySink(el);
+    o.start();el.play().catch(()=>{});
+    setTimeout(()=>{o.frequency.value=880},250);setTimeout(()=>{o.stop();el.pause();ctx.close()},600);
+  }catch(e){toast('?')}
+}
+async function peerState(o){
+  const st=o.pc.connectionState;
+  if(st==='failed')return['fail',EN()?'failed':'échec'];
+  if(st!=='connected')return['wait',EN()?'connecting…':'connexion…'];
+  try{
+    const stats=await o.pc.getStats();let pair=null,loc={};
+    stats.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=stats.get(r.selectedCandidatePairId);});
+    if(!pair)stats.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r;});
+    if(pair)loc=stats.get(pair.localCandidateId)||{};
+    const rem=pair&&stats.get(pair.remoteCandidateId)||{};
+    const relay=loc.candidateType==='relay'||rem.candidateType==='relay';
+    let recv=0;stats.forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='audio')recv=r.bytesReceived||0;});
+    return['ok',(relay?(EN()?'connected via relay':'connecté via relais'):(EN()?'connected direct':'connecté en direct'))+(recv?` · ${Math.round(recv/1024)} Ko ${EN()?'received':'reçus'}`:'')];
+  }catch(e){return['ok',EN()?'connected':'connecté']}
+}
+let audTimer=null;
+function closeAudio(){const el=$('#audp');if(el)el.remove();clearInterval(audTimer);audTimer=null;}
+async function openAudio(){
+  let devs=[];try{devs=await navigator.mediaDevices.enumerateDevices();}catch(e){}
+  const mics=devs.filter(d=>d.kind==='audioinput'),outs=devs.filter(d=>d.kind==='audiooutput');
+  const opt=(list,cur,def)=>`<option value="">${def}</option>`+list.filter(d=>d.deviceId&&d.deviceId!=='default').map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('#'+(i+1)))}</option>`).join('');
+  closeAudio();
+  const el=document.createElement('div');el.id='audp';
+  const relay=ICE.iceServers.length>1;
+  el.innerHTML=`<div class="ov" style="z-index:60"><div class="modal" style="text-align:left">
+    <h2 style="margin:0 0 14px">⚙️ ${EN()?'Audio settings':'Réglages audio'}</h2>
+    <label style="display:block;margin:10px 0 4px">🎙️ ${EN()?'Microphone':'Micro'}</label>
+    <select id="audMic" style="width:100%">${opt(mics,AUD.mic,EN()?'System default':'Par défaut du système')}</select>
+    <label style="display:block;margin:14px 0 4px">🎧 ${EN()?'Output (speakers / headset)':'Sortie (haut-parleurs / casque)'}</label>
+    ${canSink?`<select id="audOut" style="width:100%">${opt(outs,AUD.out,EN()?'System default':'Par défaut du système')}</select>`:`<div style="opacity:.7;font-size:.9em">${EN()?'Your browser does not allow choosing the output here: change it in your system sound settings, or use Chrome / Edge.':'Ton navigateur ne permet pas de choisir la sortie ici : change-la dans les réglages son de ton ordinateur, ou utilise Chrome / Edge.'}</div>`}
+    <button class="btn" id="audTest" style="margin-top:12px">🔔 ${EN()?'Test sound':'Tester le son'}</button>
+    <h3 style="margin:18px 0 6px">📡 ${EN()?'Connection with each player':'Connexion avec chaque joueur'}</h3>
+    <div style="font-size:.85em;opacity:.7;margin-bottom:6px">${EN()?'Relay server':'Serveur relais'} : ${relay?'✅':'❌ '+(EN()?'not configured':'non configuré')}</div>
+    <div id="audPeers" style="font-size:.95em"></div>
+    <div style="text-align:center;margin-top:18px"><button class="btn primary" id="audClose">${EN()?'Close':'Fermer'}</button></div>
+  </div></div>`;
+  document.body.appendChild(el);
+  $('#audMic').onchange=e=>setMic(e.target.value);
+  const ao=$('#audOut');if(ao)ao.onchange=e=>{setOut(e.target.value);testSound();};
+  $('#audTest').onclick=testSound;
+  $('#audClose').onclick=closeAudio;
+  el.querySelector('.ov').onclick=e=>{if(e.target.classList.contains('ov'))closeAudio()};
+  const upd=async()=>{
+    const box=$('#audPeers');if(!box)return closeAudio();
+    const ids=Object.keys(V.pcs);
+    if(!ids.length){box.innerHTML=`<div style="opacity:.7">${EN()?'No other player in voice chat right now.':'Aucun autre joueur dans le vocal pour l’instant.'}</div>`;return;}
+    const rows=await Promise.all(ids.map(async id=>{const [k,txt]=await peerState(V.pcs[id]);const ic=k==='ok'?'🟢':k==='fail'?'🔴':'🟡';return `<div>${ic} <b>${esc(pname(id))}</b> — ${esc(txt)}</div>`;}));
+    if($('#audPeers'))$('#audPeers').innerHTML=rows.join('');
+  };
+  upd();audTimer=setInterval(upd,1500);
+}
+function addAnalyser(id,stream){
+  if(!V.ctx)return;
+  try{const src=V.ctx.createMediaStreamSource(stream);const an=V.ctx.createAnalyser();an.fftSize=1024;src.connect(an);V.an[id]={an,buf:new Float32Array(an.fftSize)};}catch(e){}
+}
+/* détection de la parole : micro local via WebAudio, joueurs distants via le niveau audio WebRTC */
+V.loud={};
+function levelOf(id){
+  if(id!==ME){
+    const o=V.pcs[id];
+    if(o){
+      try{
+        const r=o.pc.getReceivers().find(r=>r.track&&r.track.kind==='audio');
+        if(r&&r.getSynchronizationSources){
+          const src=r.getSynchronizationSources();
+          if(src.length)return Math.max(...src.map(x=>(Date.now()-x.timestamp<500?x.audioLevel||0:0)))*1.4;
+        }
+      }catch(e){}
+    }
+  }
+  const a=V.an[id];if(!a)return 0;
+  a.an.getFloatTimeDomainData(a.buf);
+  let sum=0;for(let k=0;k<a.buf.length;k++)sum+=a.buf[k]*a.buf[k];
+  return Math.sqrt(sum/a.buf.length);
+}
+document.addEventListener('click',()=>{if(V.ctx&&V.ctx.state==='suspended')V.ctx.resume().catch(()=>{})});
+setInterval(()=>{
+  if(!V.on||!S)return;
+  const now=Date.now();
+  const ids=[ME,...Object.keys(V.pcs)];
+  let changed=false;
+  for(const id of ids){
+    let loud=levelOf(id)>0.015;
+    if(id===ME)loud=loud&&!!V.track&&!V.muted&&(S.voice.to.length>0||S.phase==='lobby'||S.phase==='end');
+    else{const o=V.pcs[id];if(!o||(o.audio&&o.audio.muted))loud=false}
+    if(loud)V.loud[id]=now;
+    const talking=now-(V.loud[id]||0)<400;
+    if(talking!==V.talking.has(id)){changed=true;talking?V.talking.add(id):V.talking.delete(id);if(id===ME)socket.emit('talking',talking);}
+  }
+  for(const id of [...V.talking])if(!ids.includes(id)){V.talking.delete(id);changed=true}
+  if(changed)document.querySelectorAll('.seat').forEach(s=>s.classList.toggle('talking',V.talking.has(s.dataset.id)));
+},100);
+</script>
+</body>
+</html>
