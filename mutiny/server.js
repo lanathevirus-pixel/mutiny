@@ -45,7 +45,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.14';
+const VERSION = '1.15';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -327,7 +327,8 @@ function publicList() {
       code: r.code, host: host ? host.name : '?', players: online.length, max: MAX_PLAYERS,
       status: r.phase === 'lobby' ? 'lobby' : r.phase === 'end' ? 'end' : 'game',
       day: r.day, spectators: r.spectators.filter(x => x.sid).length, alive: r.phase === 'lobby' ? online.length : r.players.filter(p => p.alive).length,
-      settings: { discussion: r.settings.discussion, vote: r.settings.vote, night: r.settings.night, voice: r.settings.voice }
+      settings: { discussion: r.settings.discussion, vote: r.settings.vote, night: r.settings.night, voice: r.settings.voice },
+      comp: (() => { const c = {}; composition(Math.max(r.players.length, MIN_PLAYERS), r.settings).forEach(x => c[x] = (c[x] || 0) + 1); return c; })()   // rôles possibles (façon Wolfy)
     });
   }
   const order = { lobby: 0, game: 1, end: 2 };
