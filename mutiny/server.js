@@ -45,7 +45,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.16';
+const VERSION = '1.17';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -79,7 +79,25 @@ function parseIce(raw) {
   console.warn('[vocal] TURN_ICE illisible : ' + String(raw).slice(0, 40).replace(/credential.*/i, '…'));
   return null;
 }
+let iceSrc = 'none';
+async function cloudflareIce() {
+  if (iceCache && iceSrc === 'cloudflare' && Date.now() - iceAt < 3600e3) return iceCache;
+  try {
+    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${process.env.CF_TURN_KEY_ID}/credentials/generate-ice-servers`, {
+      method: 'POST', signal: AbortSignal.timeout(5000),
+      headers: { Authorization: 'Bearer ' + process.env.CF_TURN_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl: 86400 })
+    });
+    const j = await res.json();
+    let list = j && j.iceServers; if (list && !Array.isArray(list)) list = [list];
+    if (list && list.length) { iceCache = list; iceAt = Date.now(); iceSrc = 'cloudflare'; return list; }
+    console.warn('[vocal] réponse Cloudflare inattendue', res.status);
+  } catch (e) { console.warn('[vocal] Cloudflare TURN injoignable :', e.message); }
+  return null;
+}
 async function turnServers() {
+  // 0) Cloudflare Realtime TURN (identifiants générés à la demande, 1000 Go/mois gratuits)
+  if (process.env.CF_TURN_KEY_ID && process.env.CF_TURN_TOKEN) { const a = await cloudflareIce(); if (a) return a; }
   // 1) identifiants frais via l'API Metered (recommandé : ils ne périment jamais côté joueurs)
   if (process.env.TURN_API_URL) {
     if (iceCache && Date.now() - iceAt < 600e3) return iceCache;
@@ -87,17 +105,18 @@ async function turnServers() {
       const res = await fetch(process.env.TURN_API_URL, { signal: AbortSignal.timeout(5000) });
       const j = await res.json();
       const list = Array.isArray(j) ? j : (j && Array.isArray(j.iceServers) ? j.iceServers : null);
-      if (list && list.length) { iceCache = list; iceAt = Date.now(); return list; }
+      if (list && list.length) { iceCache = list; iceAt = Date.now(); iceSrc = 'metered-api'; return list; }
       console.warn('[vocal] réponse TURN inattendue', JSON.stringify(j).slice(0, 200));
     } catch (e) { console.warn('[vocal] TURN injoignable :', e.message); }
     if (iceCache) return iceCache;
   }
   // 2) identifiants fixes collés à la main (peuvent expirer)
-  if (process.env.TURN_ICE) { const a = parseIce(process.env.TURN_ICE); if (a) return a; }
+  if (process.env.TURN_ICE) { const a = parseIce(process.env.TURN_ICE); if (a) { iceSrc = 'static'; return a; } }
+  iceSrc = 'none';
   if (process.env.TURN_URLS) return [{ urls: process.env.TURN_URLS.split(',').map(x => x.trim()).filter(Boolean), username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' }];
   return [];
 }
-app.get('/ice', async (_q, r) => { r.set('cache-control', 'no-store'); r.json({ iceServers: await turnServers() }); });
+app.get('/ice', async (_q, r) => { r.set('cache-control', 'no-store'); const iceServers = await turnServers(); r.json({ iceServers, src: iceSrc }); });
 const server = http.createServer(app);
 /* origines autorisées pour la version hébergée par CrazyGames (le jeu y tourne dans une iframe) */
 const PLATFORM_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(crazygames\.(com|io|co\.uk|fr|de|es|nl|it|ru|com\.br|pl|ro|no|se|fi|dk|jp|kr|in)|1001juegos\.com|crazygames-sdk\.com|itch\.io|itch\.zone|hwcdn\.net)$/i;   // + itch.io (jeu servi depuis itch.zone / hwcdn.net)
