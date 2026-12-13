@@ -45,7 +45,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.use((q, r, n) => { const o = q.headers.origin; if (o && okOrigin(o)) { r.set('Access-Control-Allow-Origin', o); r.set('Vary', 'Origin'); } n(); });
 app.get('/health', (_q, r) => r.send('ok'));
 /* numéro de build : version du jeu + commit GitHub déployé par Render + date de démarrage */
-const VERSION = '1.15';
+const VERSION = '1.16';
 const BUILD = {
   version: VERSION,
   commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || null,
@@ -80,18 +80,21 @@ function parseIce(raw) {
   return null;
 }
 async function turnServers() {
-  if (process.env.TURN_ICE) { const a = parseIce(process.env.TURN_ICE); if (a) return a; }
-  if (process.env.TURN_URLS) return [{ urls: process.env.TURN_URLS.split(',').map(x => x.trim()).filter(Boolean), username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' }];
+  // 1) identifiants frais via l'API Metered (recommandé : ils ne périment jamais côté joueurs)
   if (process.env.TURN_API_URL) {
-    if (iceCache && Date.now() - iceAt < 3600e3) return iceCache;
+    if (iceCache && Date.now() - iceAt < 600e3) return iceCache;
     try {
       const res = await fetch(process.env.TURN_API_URL, { signal: AbortSignal.timeout(5000) });
       const j = await res.json();
-      if (Array.isArray(j)) { iceCache = j; iceAt = Date.now(); return j; }
+      const list = Array.isArray(j) ? j : (j && Array.isArray(j.iceServers) ? j.iceServers : null);
+      if (list && list.length) { iceCache = list; iceAt = Date.now(); return list; }
       console.warn('[vocal] réponse TURN inattendue', JSON.stringify(j).slice(0, 200));
     } catch (e) { console.warn('[vocal] TURN injoignable :', e.message); }
-    return iceCache || [];
+    if (iceCache) return iceCache;
   }
+  // 2) identifiants fixes collés à la main (peuvent expirer)
+  if (process.env.TURN_ICE) { const a = parseIce(process.env.TURN_ICE); if (a) return a; }
+  if (process.env.TURN_URLS) return [{ urls: process.env.TURN_URLS.split(',').map(x => x.trim()).filter(Boolean), username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' }];
   return [];
 }
 app.get('/ice', async (_q, r) => { r.set('cache-control', 'no-store'); r.json({ iceServers: await turnServers() }); });
